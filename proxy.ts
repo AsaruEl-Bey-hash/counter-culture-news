@@ -3,7 +3,15 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 
 // Routes that require authentication
-const protectedPaths = ["/dashboard", "/agents", "/teams", "/tasks", "/reality-check"];
+const protectedPaths = [
+  "/dashboard",
+  "/agents",
+  "/teams",
+  "/tasks",
+  "/reality-check",
+  "/sources",
+  "/streams",
+];
 // Routes only for unauthenticated users
 const authPaths = ["/login", "/register"];
 

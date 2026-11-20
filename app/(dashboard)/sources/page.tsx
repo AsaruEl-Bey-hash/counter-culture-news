@@ -1,0 +1,375 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+
+type SourceStatus =
+  | "LIVE"
+  | "CONNECTED"
+  | "DEGRADED"
+  | "DISCONNECTED"
+  | "DEMO"
+  | "UNAVAILABLE";
+
+type Source = {
+  id: string;
+  name: string;
+  slug: string;
+  url: string;
+  feedUrl: string | null;
+  connectionType: string;
+  category: string;
+  status: SourceStatus;
+  isEnabled: boolean;
+  priority: number;
+  refreshIntervalMin: number;
+  requiresAuth: boolean;
+  rateLimit: string | null;
+  notes: string | null;
+  lastFetchedAt: string | null;
+  lastSuccessAt: string | null;
+  lastErrorAt: string | null;
+  lastErrorMsg: string | null;
+  consecutiveErrors: number;
+  _count: { feedItems: number };
+};
+
+const STATUS_STYLES: Record<SourceStatus, string> = {
+  LIVE: "bg-green-950 text-green-400 border-green-800",
+  CONNECTED: "bg-blue-950 text-blue-400 border-blue-800",
+  DEGRADED: "bg-orange-950 text-orange-400 border-orange-800",
+  DISCONNECTED: "bg-gray-800 text-gray-400 border-gray-700",
+  DEMO: "bg-yellow-950 text-yellow-400 border-yellow-800",
+  UNAVAILABLE: "bg-red-950 text-red-400 border-red-900",
+};
+
+const STATUS_DOT: Record<SourceStatus, string> = {
+  LIVE: "bg-green-400",
+  CONNECTED: "bg-blue-400",
+  DEGRADED: "bg-orange-400",
+  DISCONNECTED: "bg-gray-500",
+  DEMO: "bg-yellow-400",
+  UNAVAILABLE: "bg-red-500",
+};
+
+function StatusBadge({ status }: { status: SourceStatus }) {
+  return (
+    <span
+      className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border ${STATUS_STYLES[status]}`}
+    >
+      <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${STATUS_DOT[status]}`} />
+      {status}
+    </span>
+  );
+}
+
+function fmt(dt: string | null) {
+  if (!dt) return "—";
+  const d = new Date(dt);
+  const now = Date.now();
+  const diff = now - d.getTime();
+  if (diff < 60_000) return "just now";
+  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)}m ago`;
+  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)}h ago`;
+  return d.toLocaleDateString();
+}
+
+export default function SourcesPage() {
+  const [sources, setSources] = useState<Source[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [testing, setTesting] = useState<string | null>(null);
+  const [testResults, setTestResults] = useState<Record<string, { success: boolean; latencyMs: number; httpStatus?: number; error?: string; contentType?: string; byteSize?: number }>>({});
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [error, setError] = useState<string | null>(null);
+
+  const loadSources = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const url =
+        categoryFilter !== "all"
+          ? `/api/sources?category=${categoryFilter}`
+          : "/api/sources";
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Failed to load sources");
+      const data = await res.json();
+      setSources(data.sources);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to load");
+    } finally {
+      setLoading(false);
+    }
+  }, [categoryFilter]);
+
+  useEffect(() => {
+    loadSources();
+  }, [loadSources]);
+
+  async function toggleEnabled(source: Source) {
+    const res = await fetch(`/api/sources/${source.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isEnabled: !source.isEnabled }),
+    });
+    if (res.ok) loadSources();
+  }
+
+  async function testConnection(source: Source) {
+    setTesting(source.id);
+    try {
+      const res = await fetch(`/api/sources/${source.id}/test`, {
+        method: "POST",
+      });
+      const data = await res.json();
+      setTestResults((prev) => ({ ...prev, [source.id]: data }));
+      loadSources(); // refresh status
+    } finally {
+      setTesting(null);
+    }
+  }
+
+  const categories = ["all", ...Array.from(new Set(sources.map((s) => s.category))).sort()];
+
+  const statusOrder: SourceStatus[] = ["LIVE", "CONNECTED", "DEGRADED", "DISCONNECTED", "DEMO", "UNAVAILABLE"];
+  const sorted = [...sources].sort((a, b) => {
+    const ai = statusOrder.indexOf(a.status);
+    const bi = statusOrder.indexOf(b.status);
+    if (ai !== bi) return ai - bi;
+    return b.priority - a.priority;
+  });
+
+  const counts = {
+    total: sources.length,
+    live: sources.filter((s) => s.status === "LIVE").length,
+    connected: sources.filter((s) => s.status === "CONNECTED").length,
+    degraded: sources.filter((s) => s.status === "DEGRADED").length,
+    disconnected: sources.filter((s) => s.status === "DISCONNECTED").length,
+    unavailable: sources.filter((s) => s.status === "UNAVAILABLE").length,
+  };
+
+  return (
+    <div>
+      {/* Header */}
+      <div className="mb-6">
+        <div className="flex items-center justify-between gap-4 mb-1">
+          <h1 className="text-2xl font-bold text-white">Source Manager</h1>
+          <button
+            onClick={loadSources}
+            className="text-xs text-gray-500 hover:text-white transition-colors"
+          >
+            ⟳ Refresh
+          </button>
+        </div>
+        <p className="text-gray-400 text-sm">
+          Manage news and intelligence sources. All sources start{" "}
+          <span className="text-gray-300 font-medium">DISCONNECTED</span> —
+          test before enabling.
+        </p>
+      </div>
+
+      {/* Stats row */}
+      <div className="grid grid-cols-3 md:grid-cols-6 gap-3 mb-6">
+        {[
+          { label: "Total", value: counts.total, color: "text-white" },
+          { label: "Live", value: counts.live, color: "text-green-400" },
+          { label: "Connected", value: counts.connected, color: "text-blue-400" },
+          { label: "Degraded", value: counts.degraded, color: "text-orange-400" },
+          { label: "Disconnected", value: counts.disconnected, color: "text-gray-400" },
+          { label: "Unavailable", value: counts.unavailable, color: "text-red-400" },
+        ].map((s) => (
+          <div
+            key={s.label}
+            className="bg-gray-900 border border-gray-800 rounded-lg px-4 py-3"
+          >
+            <div className="text-[10px] font-semibold text-gray-500 uppercase tracking-wider mb-1">
+              {s.label}
+            </div>
+            <div className={`text-2xl font-bold ${s.color}`}>{s.value}</div>
+          </div>
+        ))}
+      </div>
+
+      {/* Category filter */}
+      <div className="flex flex-wrap gap-2 mb-5">
+        {categories.map((cat) => (
+          <button
+            key={cat}
+            onClick={() => setCategoryFilter(cat)}
+            className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors ${
+              categoryFilter === cat
+                ? "bg-blue-600 text-white"
+                : "bg-gray-800 text-gray-400 hover:text-white hover:bg-gray-700"
+            }`}
+          >
+            {cat === "all" ? "All Categories" : cat.replace(/_/g, " ")}
+          </button>
+        ))}
+      </div>
+
+      {/* Alert banner */}
+      <div className="bg-yellow-950/40 border border-yellow-800/50 rounded-lg px-4 py-3 mb-5 text-xs text-yellow-400">
+        <strong>⚠ All sources require testing before enabling.</strong> Use
+        "Test Connection" to verify the feed URL is reachable. Sources will not
+        fetch data while disabled.
+      </div>
+
+      {/* Error */}
+      {error && (
+        <div className="bg-red-950 border border-red-800 text-red-300 text-sm rounded-lg px-4 py-3 mb-4">
+          {error}
+        </div>
+      )}
+
+      {/* Sources table */}
+      {loading ? (
+        <div className="text-gray-500 text-sm py-8 text-center">
+          Loading sources…
+        </div>
+      ) : (
+        <div className="bg-gray-900 border border-gray-800 rounded-xl overflow-hidden">
+          {sorted.length === 0 ? (
+            <div className="p-8 text-center text-gray-500 text-sm">
+              No sources found.
+            </div>
+          ) : (
+            <div className="divide-y divide-gray-800">
+              {sorted.map((source) => {
+                const result = testResults[source.id];
+                const isTesting = testing === source.id;
+
+                return (
+                  <div key={source.id} className="p-4">
+                    <div className="flex items-start gap-4 flex-wrap">
+                      {/* Main info */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap mb-1">
+                          <span className="text-sm font-semibold text-white">
+                            {source.name}
+                          </span>
+                          <StatusBadge status={source.status} />
+                          <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 bg-gray-800 px-2 py-0.5 rounded border border-gray-700">
+                            {source.connectionType}
+                          </span>
+                          <span className="text-[10px] text-gray-600">
+                            {source.category.replace(/_/g, " ")}
+                          </span>
+                        </div>
+
+                        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500 mb-2">
+                          <a
+                            href={source.feedUrl ?? source.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-blue-500 hover:text-blue-400 truncate max-w-xs"
+                          >
+                            {source.feedUrl ?? source.url}
+                          </a>
+                        </div>
+
+                        <div className="flex flex-wrap gap-x-4 gap-y-0.5 text-[11px] text-gray-600">
+                          <span>
+                            Priority:{" "}
+                            <span className="text-gray-400">{source.priority}</span>
+                          </span>
+                          <span>
+                            Refresh:{" "}
+                            <span className="text-gray-400">
+                              {source.refreshIntervalMin}m
+                            </span>
+                          </span>
+                          <span>
+                            Feed items:{" "}
+                            <span className="text-gray-400">
+                              {source._count.feedItems}
+                            </span>
+                          </span>
+                          {source.lastSuccessAt && (
+                            <span>
+                              Last success:{" "}
+                              <span className="text-gray-400">
+                                {fmt(source.lastSuccessAt)}
+                              </span>
+                            </span>
+                          )}
+                          {source.consecutiveErrors > 0 && (
+                            <span className="text-orange-500">
+                              {source.consecutiveErrors} consecutive error
+                              {source.consecutiveErrors !== 1 ? "s" : ""}
+                            </span>
+                          )}
+                        </div>
+
+                        {source.lastErrorMsg && (
+                          <div className="mt-1 text-[11px] text-red-400">
+                            Last error: {source.lastErrorMsg}
+                          </div>
+                        )}
+
+                        {source.notes && (
+                          <div className="mt-1 text-[11px] text-gray-600 italic">
+                            {source.notes}
+                          </div>
+                        )}
+
+                        {/* Test result inline */}
+                        {result && (
+                          <div
+                            className={`mt-2 text-[11px] px-3 py-1.5 rounded border ${
+                              result.success
+                                ? "bg-green-950/40 border-green-800/50 text-green-400"
+                                : "bg-red-950/40 border-red-800/50 text-red-400"
+                            }`}
+                          >
+                            {result.success ? (
+                              <>
+                                ✓ Reachable · {result.latencyMs}ms · HTTP{" "}
+                                {result.httpStatus} ·{" "}
+                                {result.contentType?.split(";")[0]} ·{" "}
+                                {result.byteSize
+                                  ? `${(result.byteSize / 1024).toFixed(1)} KB`
+                                  : ""}
+                              </>
+                            ) : (
+                              <>✗ Failed · {result.error}</>
+                            )}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Actions */}
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        {/* Enable/Disable toggle */}
+                        {source.status !== "UNAVAILABLE" && (
+                          <button
+                            onClick={() => toggleEnabled(source)}
+                            className={`text-[11px] font-semibold px-3 py-1.5 rounded-lg border transition-colors ${
+                              source.isEnabled
+                                ? "bg-green-950 border-green-800 text-green-400 hover:bg-green-900"
+                                : "bg-gray-800 border-gray-700 text-gray-400 hover:text-white hover:bg-gray-700"
+                            }`}
+                          >
+                            {source.isEnabled ? "Enabled" : "Disabled"}
+                          </button>
+                        )}
+
+                        {/* Test button */}
+                        {source.feedUrl && source.status !== "UNAVAILABLE" && (
+                          <button
+                            onClick={() => testConnection(source)}
+                            disabled={isTesting}
+                            className="text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-blue-950 border border-blue-800 text-blue-400 hover:bg-blue-900 transition-colors disabled:opacity-50"
+                          >
+                            {isTesting ? "Testing…" : "Test Connection"}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
