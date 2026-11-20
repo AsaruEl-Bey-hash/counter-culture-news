@@ -3,9 +3,9 @@
 /**
  * app/(dashboard)/reality-check/page.tsx
  *
- * Phase 4D — Reality Check
+ * Phase 4D — Reality Check (enhanced Phase 5B)
  * 15-stage AI-assisted evidence verification pipeline.
- * Uses ECHO agent + worldMonitor tool.
+ * Uses ECHO agent + worldMonitor tool + source tier scoring.
  *
  * CRITICAL: humanReviewRequired is always true for AI-analyzed items.
  * Verification status and confidence score are always separate fields.
@@ -88,6 +88,85 @@ const ROLE_COLORS: Record<SourceRole, string> = {
   CONTRADICTION: "text-red-400 border-red-700/40",
   DUPLICATE:     "text-gray-600 border-gray-700/40",
 };
+
+// ── Source tier helpers (client-side, no server import) ───────────────────────
+
+type SourceTier = 1 | 2 | 3 | 4;
+const TIER_STYLE: Record<SourceTier, { label: string; color: string; bg: string; title: string }> = {
+  1: { label: "T1", color: "text-green-400",  bg: "bg-green-950/50 border border-green-700/40",  title: "Tier 1 — Wire service or official body" },
+  2: { label: "T2", color: "text-blue-400",   bg: "bg-blue-950/50 border border-blue-700/40",    title: "Tier 2 — Major established outlet" },
+  3: { label: "T3", color: "text-yellow-400", bg: "bg-yellow-950/50 border border-yellow-700/40",title: "Tier 3 — Specialist or regional publication" },
+  4: { label: "T4", color: "text-gray-500",   bg: "bg-gray-800 border border-gray-700/40",       title: "Tier 4 — Aggregator, blog, or unreviewed" },
+};
+
+function extractTierFromCredibility(credibility: string | null): SourceTier | null {
+  if (!credibility) return null;
+  const m = credibility.match(/\(T([1-4])/);
+  if (m) return parseInt(m[1], 10) as SourceTier;
+  // Fallback: scan known T1/T2 names
+  const c = credibility.toLowerCase();
+  if (c.includes("reuters") || c.includes("ap news") || c.includes("associated press") ||
+      c.includes("afp") || c.includes("bloomberg") || c.includes("cisa") || c.includes("who") ||
+      c.includes("nato") || c.includes("fbi") || c.includes("doj") || c.includes("cdc")) return 1;
+  if (c.includes("bbc") || c.includes("new york times") || c.includes("washington post") ||
+      c.includes("guardian") || c.includes("axios") || c.includes("al jazeera") ||
+      c.includes("cnn") || c.includes("npr") || c.includes("wired") || c.includes("techcrunch") ||
+      c.includes("the verge") || c.includes("ars technica")) return 2;
+  if (c.includes("brookings") || c.includes("rand") || c.includes("bellingcat") ||
+      c.includes("krebs") || c.includes("bleeping") || c.includes("crowdstrike") ||
+      c.includes("mandiant") || c.includes("hugging face")) return 3;
+  if (c.includes("reddit") || c.includes("hacker news") || c.includes("youtube") ||
+      c.includes("twitter") || c.includes("telegram") || c.includes("medium") ||
+      c.includes("substack") || c.includes("x.com")) return 4;
+  return null;
+}
+
+type CorroborationState = "corroborated" | "single-publisher" | "tier4-only" | "not-found" | "insufficient";
+interface CorroborationReport {
+  state: CorroborationState;
+  publisherCount: number;
+  highestTier: SourceTier | null;
+  tierBreakdown: Record<SourceTier, number>;
+  warning: string | null;
+}
+
+function assessCorroboration(sources: EvidenceSource[]): CorroborationReport {
+  if (sources.length === 0) {
+    return { state: "not-found", publisherCount: 0, highestTier: null, tierBreakdown: { 1:0,2:0,3:0,4:0 }, warning: "No evidence sources found for this claim." };
+  }
+  const breakdown: Record<SourceTier, number> = { 1:0, 2:0, 3:0, 4:0 };
+  const domains = new Set<string>();
+  for (const src of sources) {
+    if (src.url) {
+      try { domains.add(new URL(src.url).hostname.replace(/^www\./, "")); }
+      catch { if (src.title) domains.add(src.title.toLowerCase().slice(0, 40)); }
+    } else if (src.title) {
+      domains.add(src.title.toLowerCase().slice(0, 40));
+    }
+    const tier = extractTierFromCredibility(src.credibility ?? src.title);
+    if (tier) breakdown[tier]++;
+  }
+  const publisherCount = Math.max(domains.size, 1);
+  const tiers = ([1,2,3,4] as SourceTier[]).filter(t => breakdown[t] > 0);
+  const highestTier = tiers.length > 0 ? Math.min(...tiers) as SourceTier : null;
+  const hasHighQuality = breakdown[1] > 0 || breakdown[2] > 0;
+  const onlyTier4 = tiers.length > 0 && tiers.every(t => t === 4);
+  let state: CorroborationState;
+  let warning: string | null = null;
+  if (publisherCount >= 2 && hasHighQuality) {
+    state = "corroborated";
+  } else if (onlyTier4) {
+    state = "tier4-only";
+    warning = "All sources are aggregators or unreviewed outlets (T4). No wire service or major outlet has confirmed this claim.";
+  } else if (publisherCount === 1) {
+    state = "single-publisher";
+    warning = "Only one publisher is reporting this. Await independent corroboration before drawing conclusions.";
+  } else {
+    state = "insufficient";
+    warning = "Sources found but corroboration is limited — no T1/T2 outlet has confirmed this claim.";
+  }
+  return { state, publisherCount, highestTier, tierBreakdown: breakdown, warning };
+}
 
 function confidenceBar(score: number | null) {
   if (score === null) return null;
@@ -711,6 +790,46 @@ function DetailView({
         </div>
       )}
 
+      {/* Corroboration Assessment */}
+      {item.sources.length > 0 && (() => {
+        const corr = assessCorroboration(item.sources);
+        const corrStyle: Record<CorroborationState, { icon: string; color: string; bg: string }> = {
+          "corroborated":     { icon: "✓", color: "text-emerald-400", bg: "bg-emerald-950/30 border-emerald-700/30" },
+          "single-publisher": { icon: "⚠", color: "text-yellow-400",  bg: "bg-yellow-950/30 border-yellow-700/30" },
+          "tier4-only":       { icon: "⚠", color: "text-orange-400",  bg: "bg-orange-950/30 border-orange-700/30" },
+          "insufficient":     { icon: "○", color: "text-gray-400",    bg: "bg-gray-800/40 border-gray-700/30" },
+          "not-found":        { icon: "—", color: "text-gray-600",    bg: "bg-gray-800/40 border-gray-700/30" },
+        };
+        const cs = corrStyle[corr.state];
+        return (
+          <div className={`border rounded-xl p-4 ${cs.bg}`}>
+            <div className="flex items-center justify-between mb-2">
+              <div className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Corroboration Assessment</div>
+              <div className="flex items-center gap-3 text-[10px]">
+                {([1,2,3,4] as SourceTier[]).map(t => corr.tierBreakdown[t] > 0 && (
+                  <span key={t} className={`px-1.5 py-0.5 rounded ${TIER_STYLE[t].bg} ${TIER_STYLE[t].color} font-semibold`}>
+                    {TIER_STYLE[t].label} ×{corr.tierBreakdown[t]}
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className={`flex items-center gap-2 text-sm font-medium ${cs.color}`}>
+              <span>{cs.icon}</span>
+              <span>
+                {corr.state === "corroborated" && `Corroborated — ${corr.publisherCount} independent publishers`}
+                {corr.state === "single-publisher" && "Single-publisher — awaiting independent corroboration"}
+                {corr.state === "tier4-only" && "Tier-4 sources only — no major outlet confirmed"}
+                {corr.state === "insufficient" && "Insufficient corroboration"}
+                {corr.state === "not-found" && "No sources found"}
+              </span>
+            </div>
+            {corr.warning && (
+              <p className="text-xs text-gray-500 mt-1.5 leading-relaxed">{corr.warning}</p>
+            )}
+          </div>
+        );
+      })()}
+
       {/* Evidence sources */}
       {item.sources.length > 0 && (
         <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
@@ -718,35 +837,76 @@ function DetailView({
             Evidence Sources ({item.sources.length})
           </div>
           <div className="space-y-3">
-            {item.sources.map((src) => (
-              <div key={src.id} className="border border-gray-800 rounded-lg p-3">
-                <div className="flex items-start justify-between gap-2 mb-1">
-                  <div className="flex items-center gap-2">
-                    <span className={`text-xs px-1.5 py-0.5 rounded border ${ROLE_COLORS[src.sourceRole]}`}>
+            {item.sources.map((src) => {
+              const tier = extractTierFromCredibility(src.credibility ?? src.title);
+              const ts = tier ? TIER_STYLE[tier] : null;
+              return (
+                <div key={src.id} className={`border rounded-lg p-3 ${src.sourceRole === "CONTRADICTION" ? "border-red-800/40 bg-red-950/10" : "border-gray-800"}`}>
+                  {/* Row 1: role + tier + flags */}
+                  <div className="flex items-center gap-2 mb-1.5 flex-wrap">
+                    <span className={`text-[10px] px-1.5 py-0.5 rounded border font-semibold ${ROLE_COLORS[src.sourceRole]}`}>
                       {src.sourceRole}
                     </span>
+                    {ts && (
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded font-bold ${ts.bg} ${ts.color}`}
+                        title={ts.title}
+                      >
+                        {ts.label}
+                      </span>
+                    )}
+                    {!ts && (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-gray-800 border border-gray-700/40 text-gray-600 font-semibold" title="Tier not reviewed">
+                        T?
+                      </span>
+                    )}
                     {src.isAiGenerated && (
-                      <span className="text-purple-400 text-xs">AI-generated</span>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-purple-950/40 border border-purple-700/30 text-purple-400">
+                        ◆ AI-generated
+                      </span>
                     )}
                     {src.unlinkedSource && (
-                      <span className="text-yellow-500 text-xs">? unlinked</span>
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-yellow-950/40 border border-yellow-700/30 text-yellow-500 font-semibold">
+                        ⚠ Source Unknown
+                      </span>
                     )}
                   </div>
+                  {/* Row 2: title */}
+                  {src.title && (
+                    <div className="text-white text-xs font-medium mb-0.5">{src.title}</div>
+                  )}
+                  {/* Row 3: description */}
+                  {src.description && (
+                    <p className="text-gray-500 text-xs leading-relaxed mb-1">{src.description}</p>
+                  )}
+                  {/* Row 4: credibility */}
+                  {src.credibility && (
+                    <div className="text-gray-600 text-[10px] mb-1">
+                      {src.credibility}
+                    </div>
+                  )}
+                  {/* Row 5: URL */}
+                  {src.url ? (
+                    <a
+                      href={src.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-blue-400 hover:text-blue-300 text-xs flex items-center gap-1 mt-1"
+                    >
+                      ↗ <span className="underline truncate max-w-xs">{src.url}</span>
+                    </a>
+                  ) : (
+                    <span className="text-gray-700 text-xs italic">No URL available</span>
+                  )}
+                  {/* Row 6: unlinked reason */}
+                  {src.unlinkedSource && src.unlinkedReason && (
+                    <div className="text-yellow-600 text-[10px] mt-1">
+                      Reason: {src.unlinkedReason}
+                    </div>
+                  )}
                 </div>
-                {src.title && <div className="text-white text-xs font-medium mb-0.5">{src.title}</div>}
-                {src.description && <p className="text-gray-500 text-xs leading-relaxed mb-1">{src.description}</p>}
-                {src.credibility && <div className="text-gray-600 text-xs">Credibility: {src.credibility}</div>}
-                {src.url && (
-                  <a href={src.url} target="_blank" rel="noopener noreferrer"
-                    className="text-blue-400 hover:text-blue-300 text-xs flex items-center gap-1 mt-1">
-                    ↗ <span className="underline truncate">{src.url}</span>
-                  </a>
-                )}
-                {src.unlinkedReason && (
-                  <div className="text-yellow-600 text-xs mt-1">Reason unlinked: {src.unlinkedReason}</div>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
