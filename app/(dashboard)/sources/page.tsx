@@ -77,7 +77,9 @@ export default function SourcesPage() {
   const [sources, setSources] = useState<Source[]>([]);
   const [loading, setLoading] = useState(true);
   const [testing, setTesting] = useState<string | null>(null);
+  const [ingesting, setIngesting] = useState<string | null>(null);
   const [testResults, setTestResults] = useState<Record<string, { success: boolean; latencyMs: number; httpStatus?: number; error?: string; contentType?: string; byteSize?: number }>>({});
+  const [ingestResults, setIngestResults] = useState<Record<string, { newItems: number; skipped: number; error?: string }>>({});
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [error, setError] = useState<string | null>(null);
 
@@ -121,9 +123,26 @@ export default function SourcesPage() {
       });
       const data = await res.json();
       setTestResults((prev) => ({ ...prev, [source.id]: data }));
-      loadSources(); // refresh status
+      loadSources();
     } finally {
       setTesting(null);
+    }
+  }
+
+  async function ingestSource(source: Source) {
+    setIngesting(source.id);
+    try {
+      const res = await fetch(`/api/sources/${source.id}/ingest`, {
+        method: "POST",
+      });
+      const data = await res.json();
+      setIngestResults((prev) => ({
+        ...prev,
+        [source.id]: data.result ?? { newItems: 0, skipped: 0, error: "Unknown error" },
+      }));
+      loadSources();
+    } finally {
+      setIngesting(null);
     }
   }
 
@@ -234,7 +253,9 @@ export default function SourcesPage() {
             <div className="divide-y divide-gray-800">
               {sorted.map((source) => {
                 const result = testResults[source.id];
+                const ingestResult = ingestResults[source.id];
                 const isTesting = testing === source.id;
+                const isIngesting = ingesting === source.id;
 
                 return (
                   <div key={source.id} className="p-4">
@@ -333,10 +354,25 @@ export default function SourcesPage() {
                             )}
                           </div>
                         )}
+
+                        {/* Ingest result inline */}
+                        {ingestResult && (
+                          <div
+                            className={`mt-2 text-[11px] px-3 py-1.5 rounded border ${
+                              !ingestResult.error
+                                ? "bg-green-950/40 border-green-800/50 text-green-400"
+                                : "bg-red-950/40 border-red-800/50 text-red-400"
+                            }`}
+                          >
+                            {ingestResult.error
+                              ? `✗ Ingest failed · ${ingestResult.error}`
+                              : `✓ Ingested ${ingestResult.newItems} new · ${ingestResult.skipped} skipped`}
+                          </div>
+                        )}
                       </div>
 
                       {/* Actions */}
-                      <div className="flex items-center gap-2 flex-shrink-0">
+                      <div className="flex flex-col items-end gap-2 flex-shrink-0">
                         {/* Enable/Disable toggle */}
                         {source.status !== "UNAVAILABLE" && (
                           <button
@@ -351,16 +387,29 @@ export default function SourcesPage() {
                           </button>
                         )}
 
-                        {/* Test button */}
-                        {source.feedUrl && source.status !== "UNAVAILABLE" && (
-                          <button
-                            onClick={() => testConnection(source)}
-                            disabled={isTesting}
-                            className="text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-blue-950 border border-blue-800 text-blue-400 hover:bg-blue-900 transition-colors disabled:opacity-50"
-                          >
-                            {isTesting ? "Testing…" : "Test Connection"}
-                          </button>
-                        )}
+                        <div className="flex gap-2">
+                          {/* Test button */}
+                          {source.feedUrl && source.status !== "UNAVAILABLE" && (
+                            <button
+                              onClick={() => testConnection(source)}
+                              disabled={isTesting || isIngesting}
+                              className="text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-blue-950 border border-blue-800 text-blue-400 hover:bg-blue-900 transition-colors disabled:opacity-50"
+                            >
+                              {isTesting ? "Testing…" : "Test"}
+                            </button>
+                          )}
+
+                          {/* Ingest button — only for enabled sources with feedUrl */}
+                          {source.feedUrl && source.isEnabled && source.status !== "UNAVAILABLE" && (
+                            <button
+                              onClick={() => ingestSource(source)}
+                              disabled={isIngesting || isTesting}
+                              className="text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-green-950 border border-green-800 text-green-400 hover:bg-green-900 transition-colors disabled:opacity-50"
+                            >
+                              {isIngesting ? "Fetching…" : "Fetch Now"}
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
                   </div>
