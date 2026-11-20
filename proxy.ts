@@ -11,6 +11,10 @@ const protectedPaths = [
   "/reality-check",
   "/sources",
   "/streams",
+  "/stories",
+  "/tech",
+  // EIC is auth-protected here; OWNER enforcement is in lib/eic/auth.ts
+  "/eic",
 ];
 // Routes only for unauthenticated users
 const authPaths = ["/login", "/register"];

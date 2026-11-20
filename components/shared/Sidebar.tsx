@@ -59,6 +59,13 @@ const secondaryNavItems = [
   },
 ];
 
+// EIC entry — shown at bottom, visually distinct
+const eicEntry = {
+  label: "EIC",
+  href: "/eic",
+  icon: "⬡",
+};
+
 export function Sidebar() {
   const pathname = usePathname();
 
@@ -119,9 +126,27 @@ export function Sidebar() {
         </div>
       </nav>
 
+      {/* EIC entry — secure access */}
+      <div className="px-3 pb-3 border-t border-gray-800 pt-3">
+        <Link
+          href={eicEntry.href}
+          className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${
+            pathname === eicEntry.href || pathname.startsWith(eicEntry.href + "/")
+              ? "bg-red-950/40 text-red-300 border border-red-800/40 font-medium"
+              : "text-red-800 hover:text-red-400 hover:bg-red-950/20"
+          }`}
+        >
+          <span className="text-base w-5 text-center">{eicEntry.icon}</span>
+          {eicEntry.label}
+          <span className="ml-auto text-[9px] font-bold uppercase tracking-widest text-red-900">
+            EIC
+          </span>
+        </Link>
+      </div>
+
       {/* Footer */}
-      <div className="px-5 py-4 border-t border-gray-800">
-        <div className="text-xs text-gray-600">v0.1.0 — Phase 5F</div>
+      <div className="px-5 py-3 border-t border-gray-800">
+        <div className="text-xs text-gray-600">v0.2.0 — EIC Phase 1</div>
       </div>
     </aside>
   );

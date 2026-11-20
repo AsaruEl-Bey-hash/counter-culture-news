@@ -512,6 +512,29 @@ enum VerificationStatus {
 }
 
 // ─────────────────────────────────────────────
+// ADMIN AUDIT LOG
+// ─────────────────────────────────────────────
+
+model AdminAuditLog {
+  id             String   @id @default(cuid())
+  action         String                        // e.g. "article.publish", "agent.update"
+  entityType     String?                       // e.g. "Article", "Agent", "EvidenceItem"
+  entityId       String?                       // id of the affected record
+  entityTitle    String?                       // human-readable label for the log
+  detail         String?  @db.Text             // JSON blob of changed fields (no secrets)
+  ipAddress      String?
+  userAgent      String?
+  createdAt      DateTime @default(now())
+
+  userId         String
+  organizationId String
+
+  @@index([organizationId, createdAt])
+  @@index([userId, createdAt])
+  @@map("admin_audit_logs")
+}
+
+// ─────────────────────────────────────────────
 // ARTICLES / STORIES
 // ─────────────────────────────────────────────
 
