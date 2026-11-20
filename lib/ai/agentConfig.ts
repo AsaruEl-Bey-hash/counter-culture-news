@@ -51,7 +51,7 @@ export const AGENTS: AgentConfig[] = [
       bg:     "bg-emerald-950/30",
       glow:   "shadow-emerald-500/30",
     },
-    voiceId: null,
+    voiceId: "EXAVITQu4vr4xnSDxMaL", // Sarah — Mature, Reassuring, Confident (American female)
     specialty: "Climate & Environment",
   },
   {
@@ -70,7 +70,7 @@ export const AGENTS: AgentConfig[] = [
       bg:     "bg-slate-900/50",
       glow:   "shadow-slate-400/20",
     },
-    voiceId: null,
+    voiceId: "JBFqnCBsd6RMkjVDRZzb", // George — Warm, Captivating Storyteller (British male)
     specialty: "Intelligence & Security",
   },
   {
@@ -89,7 +89,7 @@ export const AGENTS: AgentConfig[] = [
       bg:     "bg-amber-950/30",
       glow:   "shadow-amber-500/30",
     },
-    voiceId: null,
+    voiceId: "N2lVS1w4EtoT3dr4eOWO", // Callum — Husky Trickster (American male)
     specialty: "Labor & Social Movements",
   },
   {
@@ -108,7 +108,7 @@ export const AGENTS: AgentConfig[] = [
       bg:     "bg-cyan-950/30",
       glow:   "shadow-cyan-500/30",
     },
-    voiceId: null,
+    voiceId: "XrExE9yKIg1WjnnlVkGX", // Matilda — Knowledgeable, Professional (American female)
     specialty: "Verification & Fact-Check",
   },
   {
@@ -127,7 +127,7 @@ export const AGENTS: AgentConfig[] = [
       bg:     "bg-violet-950/30",
       glow:   "shadow-violet-500/30",
     },
-    voiceId: null,
+    voiceId: "nPczCjzI2devNBz1zQrb", // Brian — Deep, Resonant and Comforting (American male)
     specialty: "Data & Economic Analysis",
   },
   {
@@ -146,7 +146,7 @@ export const AGENTS: AgentConfig[] = [
       bg:     "bg-pink-950/30",
       glow:   "shadow-pink-500/30",
     },
-    voiceId: null,
+    voiceId: "pFZP5JQG7iQjIQuC4Bku", // Lily — Velvety Actress (British female)
     specialty: "Culture & Media Narratives",
   },
 ];
