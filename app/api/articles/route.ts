@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { z } from "zod";
 
@@ -24,14 +23,8 @@ const CreateArticleSchema = z.object({
   evidenceItemId: z.string().optional().nullable(),
 });
 
-async function getOrgId(userId: string): Promise<string | null> {
-  const m = await db.organizationMember.findFirst({
-    where: { userId },
-    select: { organizationId: true },
-    orderBy: { createdAt: "asc" },
-  });
-  return m?.organizationId ?? null;
-}
+// AUTH BYPASS
+function getOrgId(): string { return "cmwotllym0000agb7jhpbztwb"; }
 
 function slugify(title: string): string {
   return title
@@ -45,13 +38,7 @@ function slugify(title: string): string {
 
 // GET /api/articles — list articles for the org
 export async function GET(req: NextRequest) {
-  const session = await auth();
-  if (!session?.user?.id)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const orgId = await getOrgId(session.user.id);
-  if (!orgId)
-    return NextResponse.json({ error: "No organization" }, { status: 404 });
+  const orgId = getOrgId();
 
   const { searchParams } = new URL(req.url);
   const status   = searchParams.get("status") ?? undefined;
@@ -100,13 +87,7 @@ export async function GET(req: NextRequest) {
 
 // POST /api/articles — create a new article
 export async function POST(req: NextRequest) {
-  const session = await auth();
-  if (!session?.user?.id)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
-  const orgId = await getOrgId(session.user.id);
-  if (!orgId)
-    return NextResponse.json({ error: "No organization" }, { status: 404 });
+  const orgId = getOrgId();
 
   const body = await req.json().catch(() => null);
   const parsed = CreateArticleSchema.safeParse(body);

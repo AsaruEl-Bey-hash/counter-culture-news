@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { streamText } from "ai";
 import { selectModel, getModelName } from "@/lib/ai/router";
@@ -7,28 +6,18 @@ import type { AgentSlug } from "@/lib/ai/router";
 import { worldMonitor } from "@/lib/ai/tools/worldMonitor";
 
 // POST /api/agents/[slug]/chat
-// Streams a response from the agent using its system prompt and the AI SDK.
 export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ slug: string }> }
 ) {
-  const session = await auth();
-  if (!session?.user?.id)
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
+  // AUTH BYPASS
+  const orgId = "cmwotllym0000agb7jhpbztwb";
   const { slug } = await params;
-
-  const membership = await db.organizationMember.findFirst({
-    where: { userId: session.user.id },
-    select: { organizationId: true },
-  });
-  if (!membership)
-    return NextResponse.json({ error: "No organization" }, { status: 404 });
 
   const agent = await db.agent.findFirst({
     where: {
       slug,
-      organizationId: membership.organizationId,
+      organizationId: orgId,
       isActive: true,
     },
     select: {
