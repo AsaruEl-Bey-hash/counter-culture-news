@@ -116,7 +116,7 @@ export function Sidebar() {
 
       {/* Footer */}
       <div className="px-5 py-4 border-t border-gray-800">
-        <div className="text-xs text-gray-600">v0.1.0 — Phase 4D</div>
+        <div className="text-xs text-gray-600">v0.1.0 — Phase 5A</div>
       </div>
     </aside>
   );
