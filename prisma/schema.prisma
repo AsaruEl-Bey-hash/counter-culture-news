@@ -28,6 +28,7 @@ model Organization {
   sources      Source[]
   evidenceItems EvidenceItem[]
   aiModels     AIModel[]
+  articles     Article[]
 
   @@map("organizations")
 }
@@ -508,4 +509,93 @@ enum VerificationStatus {
   CONTRADICTED
   UNVERIFIED
   UNKNOWN
+}
+
+// ─────────────────────────────────────────────
+// ARTICLES / STORIES
+// ─────────────────────────────────────────────
+
+model Article {
+  id               String        @id @default(cuid())
+  title            String
+  slug             String
+  subtitle         String?
+  summary          String?       @db.Text  // editor's summary / lede
+  body             String        @db.Text  // full article body (markdown)
+  status           ArticleStatus @default(DRAFT)
+  category         SourceCategory
+  tags             String[]      @default([])
+  regions          String[]      @default([])
+  priority         ArticlePriority @default(NORMAL)
+  isPinned         Boolean       @default(false)
+  isBreaking       Boolean       @default(false)
+  imageUrl         String?
+  imageCaption     String?
+  sourceUrls       String[]      @default([])  // external sources cited
+  bylineAgentId    String?       // which agent authored/researched this
+  bylineAgentName  String?       // cached for display
+  editorNotes      String?       @db.Text
+  feedItemId       String?       // FeedItem that originated this story
+  evidenceItemId   String?       // linked Reality Check investigation
+  wordCount        Int?
+  readingTimeMin   Int?
+  publishedAt      DateTime?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  organizationId   String
+  organization     Organization  @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  revisions        ArticleRevision[]
+  sections         ArticleSection[]
+
+  @@unique([organizationId, slug])
+  @@index([organizationId, status])
+  @@index([organizationId, category])
+  @@map("articles")
+}
+
+model ArticleSection {
+  id        String   @id @default(cuid())
+  articleId String
+  article   Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  order     Int
+  heading   String?
+  body      String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("article_sections")
+}
+
+model ArticleRevision {
+  id             String   @id @default(cuid())
+  articleId      String
+  article        Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  revisionNumber Int
+  title          String
+  body           String   @db.Text
+  summary        String?  @db.Text
+  changeNote     String?  // what changed in this revision
+  isAiGenerated  Boolean  @default(false)
+  createdByAgent String?  // agent slug if AI-generated
+  createdAt      DateTime @default(now())
+
+  @@map("article_revisions")
+}
+
+enum ArticleStatus {
+  DRAFT
+  IN_REVIEW
+  VERIFIED
+  APPROVED
+  PUBLISHED
+  UNPUBLISHED
+  ARCHIVED
+}
+
+enum ArticlePriority {
+  LOW
+  NORMAL
+  HIGH
+  BREAKING
 }

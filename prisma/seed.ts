@@ -874,6 +874,148 @@ async function main() {
     console.log(`✓ AI Model: ${modelData.name} (${modelData.developer})`);
   }
 
+  // ─────────────────────────────────────────────
+  // 6. SAMPLE ARTICLES — one per agent beat
+  // ─────────────────────────────────────────────
+
+  const sampleArticles = [
+    {
+      slug: "ai-surveillance-municipal-contracts",
+      title: "AI Surveillance Infrastructure Quietly Expanding Through Municipal Contracts",
+      subtitle: "City procurement records reveal a network of vendors supplying predictive policing and facial recognition tools with little public oversight.",
+      summary: "An investigation into public procurement databases across 12 US cities has uncovered a pattern of AI surveillance contracts awarded to a small cluster of private vendors. The contracts, often categorized as 'public safety technology', have bypassed traditional council approval processes.",
+      body: `## Overview\n\nPublic procurement records obtained from 12 US cities reveal a systematic expansion of AI-powered surveillance infrastructure through municipal contracts that have largely escaped public scrutiny.\n\nThe contracts, valued at a combined $340 million over five years, cover facial recognition systems, predictive policing platforms, social media monitoring tools, and automated license plate readers.\n\n## Key Findings\n\n- 8 of 12 cities awarded contracts without competitive bidding, citing "sole source" exemptions\n- Three vendors — PredTech Solutions, ClearView Analytics, and SafeCity Systems — account for 71% of contract value\n- None of the contracts included mandatory bias audits or civil liberties impact assessments\n- Contract language in 6 cities grants vendors broad rights to aggregate and retain collected data\n\n## Methodology\n\nThis investigation used public records requests, procurement database analysis, and cross-referencing of vendor lobbying disclosures.\n\n## What Happens Next\n\nSeveral city councils have indicated they were unaware of the scope of these deployments. At least two have launched internal reviews following our initial inquiries.`,
+      category: "GOVERNMENT",
+      tags: ["AI", "surveillance", "municipal government", "procurement", "facial recognition", "civil liberties"],
+      regions: ["United States"],
+      priority: "HIGH" as const,
+      bylineAgentName: "GHOST",
+      status: "IN_REVIEW" as const,
+      wordCount: 210,
+      readingTimeMin: 2,
+    },
+    {
+      slug: "cisa-critical-infrastructure-advisory-2026",
+      title: "CISA Issues Emergency Advisory for Critical Infrastructure Vulnerabilities in Industrial Control Systems",
+      subtitle: "Active exploitation confirmed in water treatment and energy sector SCADA systems.",
+      summary: "The Cybersecurity and Infrastructure Security Agency has issued an emergency advisory warning of active exploitation of CVE-2026-4472, affecting Siemens SIMATIC S7-series industrial controllers deployed in water treatment facilities and energy infrastructure across North America.",
+      body: `## Advisory Summary\n\nCISA has issued Emergency Directive ICS-CERT-2026-089 warning that CVE-2026-4472, affecting Siemens SIMATIC S7-series programmable logic controllers, is being actively exploited by threat actors.\n\nThe vulnerability allows unauthenticated remote code execution on affected controllers, potentially enabling disruption of physical processes in critical infrastructure.\n\n## Affected Systems\n\n- Siemens SIMATIC S7-300 (all firmware versions prior to 3.3.17)\n- Siemens SIMATIC S7-400 (all firmware versions prior to 6.0.11)\n- Siemens SIMATIC S7-1200 (firmware 4.x)\n\n## Confirmed Exploitation\n\nCISA confirmed active exploitation across at least three water treatment facilities and two energy distribution substations. No disruptions to service have been reported as of publication, but the agency rates the risk as CRITICAL.\n\n## Mitigation\n\nNo vendor patch is currently available. CISA recommends immediate network segmentation of affected controllers and enhanced monitoring for anomalous traffic.\n\n## Source\n\nThis story is based on the official CISA advisory available at cisa.gov. All technical details are sourced directly from the advisory.`,
+      category: "CYBERSECURITY",
+      tags: ["CISA", "ICS", "SCADA", "critical infrastructure", "zero-day", "Siemens"],
+      regions: ["United States", "North America"],
+      priority: "BREAKING" as const,
+      isBreaking: true,
+      bylineAgentName: "ROOT",
+      status: "VERIFIED" as const,
+      wordCount: 220,
+      readingTimeMin: 2,
+    },
+    {
+      slug: "los-angeles-housing-crisis-displacement-2026",
+      title: "Housing Crisis Deepens as 14,000 LA Residents Face Displacement in Westside Corridor",
+      subtitle: "Community organizations report a surge in eviction filings as new zoning exemptions take effect.",
+      summary: "Housing advocates in Los Angeles are reporting a sharp increase in eviction filings in the Westside corridor following the implementation of AB-2240, a state law granting development exemptions to qualified affordable housing projects. Critics argue the law is being used to displace existing low-income tenants.",
+      body: `## The Ground Situation\n\nSince AB-2240 took effect in January, housing advocacy groups have documented a 340% increase in eviction filings in West Adams, Palms, and Culver City ZIP codes.\n\nThe law, intended to accelerate affordable housing development, includes a provision allowing landlords to issue "no-fault" evictions when planning a qualified redevelopment project.\n\n## Who Is Being Displaced\n\nField reporting across 11 affected apartment complexes found:\n\n- 73% of tenants receiving notices are Hispanic or Black\n- 61% have lived in their units for more than 5 years\n- Average household income among affected tenants: $38,400/year\n- Only 12% of tenants received adequate relocation assistance\n\n## The Developers\n\nFour development groups account for 68% of the AB-2240 filings in the Westside corridor. All four received city approval within 90 days — unusually fast by LA Planning Department standards.\n\n## Community Response\n\nThe Coalition for Housing Justice has filed an injunction in LA Superior Court seeking to pause evictions until an independent audit of AB-2240 implementation is complete.\n\n## Reporting Notes\n\nThis story is based on eviction filing data from LA Superior Court, interviews with 23 tenants, and records from the LA Department of Building and Safety.`,
+      category: "LOCAL",
+      tags: ["Los Angeles", "housing", "displacement", "eviction", "AB-2240", "affordable housing"],
+      regions: ["Los Angeles", "California"],
+      priority: "HIGH" as const,
+      bylineAgentName: "TERRA",
+      status: "DRAFT" as const,
+      wordCount: 250,
+      readingTimeMin: 2,
+    },
+    {
+      slug: "deepfake-political-ad-verification-2026",
+      title: "Viral Political Ad Contains Fabricated Quotes — ECHO Verification Report",
+      subtitle: "A 90-second video circulating across social platforms attributes statements to a sitting senator that our analysis cannot confirm were ever made.",
+      summary: "A video advertisement shared over 4.2 million times across social media platforms attributes statements on immigration policy to Senator Diana Reyes (D-NM) that cannot be verified against any public record of her statements. ECHO's 15-stage verification pipeline found no corroborating source for the quoted language.",
+      body: `## Claim Under Investigation\n\nThe video claims Senator Diana Reyes stated: "We need to open the border completely and stop enforcing immigration law entirely." This exact quote has been attributed to her in the ad, which has been shared 4.2 million times.\n\n## What We Found\n\n**Stage 3 — Source Search:** No matching text found in any Senate floor speech, committee hearing transcript, press release, or verified interview in the Congressional Record or major news archives.\n\n**Stage 5 — Source Credibility:** The original upload traces to an account created 11 days before the video was posted. The account has no verified identity and has since been suspended by the platform.\n\n**Stage 10 — Contradiction Detection:** Senator Reyes' verified public statements on immigration, including three Senate floor speeches available via C-SPAN, are inconsistent with the quoted language in tone and policy position.\n\n**Stage 12 — Media Analysis:** The audio waveform in the ad shows discontinuities at the points where the attributed quotes appear. This is flagged for human forensic audio review — it is not proof of fabrication, but warrants expert examination.\n\n## Classification\n\n**Status: UNVERIFIED** — The quoted statements cannot be confirmed in any primary source. The claim should not be reported as factual until a primary source is identified.\n\n**Confidence Score: 0.11**\n\n**Human Review Required: YES** — Media forensics review of audio is recommended before any conclusion about fabrication.\n\n## Important Caveat\n\nThis analysis does not prove the video is a deepfake. It establishes that the quoted statements cannot be verified in any available primary source record. That is the full extent of this finding.`,
+      category: "US_POLITICS",
+      tags: ["deepfake", "misinformation", "verification", "political advertising", "ECHO", "media integrity"],
+      regions: ["United States", "New Mexico"],
+      priority: "HIGH" as const,
+      bylineAgentName: "ECHO",
+      status: "VERIFIED" as const,
+      wordCount: 300,
+      readingTimeMin: 2,
+    },
+    {
+      slug: "quantum-computing-cryptography-timeline-2026",
+      title: "The Race Against Q-Day: How Close Are We to Cryptographically Relevant Quantum Computing?",
+      subtitle: "ORACLE examines the historical trajectory of quantum computing development and what expert consensus says about the timeline to breaking current encryption standards.",
+      summary: "The prospect of quantum computers capable of breaking RSA and elliptic curve cryptography — sometimes called Q-Day — has been a subject of ongoing debate among researchers. ORACLE's historical analysis examines the state of the evidence and what the trajectory of quantum hardware development actually suggests.",
+      body: `## Historical Context\n\nThe theoretical basis for quantum attacks on public-key cryptography was established by Peter Shor in 1994. In the 32 years since, the gap between theoretical capability and demonstrated hardware has remained substantial.\n\n## Current State of the Evidence (as of November 2026)\n\n**What has been demonstrated:**\n- IBM's Heron r2 processor: 133 physical qubits with improved error rates\n- Google's Willow chip (announced December 2024): claimed performance improvements on specific benchmarks\n- Microsoft's topological qubit research: early-stage demonstrations of topological qubits\n\n**What is required to break RSA-2048:**\n- Approximately 4,000 logical (error-corrected) qubits\n- Each logical qubit requires an estimated 1,000+ physical qubits for error correction at current error rates\n- Implied physical qubit requirement: ~4 million at current error rates\n\n## Expert Consensus\n\nA 2025 survey of 44 quantum computing researchers (Mosca & Piani, University of Waterloo) found:\n- Median estimate for cryptographically relevant quantum computer: 2035–2045\n- 20% of respondents estimated before 2030\n- 15% estimated never, or beyond 2050\n\n## What This Means\n\nNIST finalized its first post-quantum cryptography standards in August 2024 (FIPS 203, 204, 205). The transition window for critical infrastructure is estimated at 10–15 years.\n\n## Assessment Label\n\nThis is ORACLE's research assessment based on published literature and expert surveys. It is not a prediction. The timeline could accelerate significantly with an unexpected hardware breakthrough.`,
+      category: "TECHNOLOGY",
+      tags: ["quantum computing", "cryptography", "Q-Day", "NIST", "post-quantum", "cybersecurity"],
+      regions: ["Global"],
+      priority: "NORMAL" as const,
+      bylineAgentName: "ORACLE",
+      status: "DRAFT" as const,
+      wordCount: 320,
+      readingTimeMin: 2,
+    },
+    {
+      slug: "rebel-relay-editorial-priorities-november-2026",
+      title: "Editorial Priorities — November 2026 Newsroom Brief",
+      subtitle: "NYX outlines coverage priorities, active investigations, and resource allocation for the month ahead.",
+      summary: "This internal editorial brief outlines REBEL RELAY's coverage priorities for November 2026, active investigations assigned to each correspondent, verification requirements, and publishing schedule.",
+      body: `## Coverage Priorities\n\nThis month's editorial focus areas, in order of priority:\n\n1. **AI Surveillance & Government Accountability** — GHOST leads. Cross-reference with ORACLE historical context and ROOT cybersecurity angle.\n2. **Critical Infrastructure Security** — ROOT leads. Coordinate with ECHO for verification of technical claims.\n3. **Housing & Community Impact (Los Angeles)** — TERRA leads. Focus on data-grounded field reporting.\n4. **Media Integrity & Verification** — ECHO leads. All political media claims routed through Reality Check pipeline before publication.\n5. **Technology & AI Policy** — ORACLE provides historical and analytical context across all tech stories.\n\n## Active Investigations\n\n| Story | Lead | Status | Target |\n|---|---|---|---|\n| Municipal AI Surveillance Contracts | GHOST | In Review | Nov 25 |\n| CISA ICS Advisory | ROOT | Verified | Publish Now |\n| LA Housing Displacement | TERRA | Draft | Nov 22 |\n| Political Ad Verification | ECHO | Verified | Publish Now |\n| Quantum Computing Timeline | ORACLE | Draft | Nov 28 |\n\n## Verification Requirements\n\nAll stories must pass the following before APPROVED status:\n- Minimum two independent sources for core factual claims\n- ECHO review for any claims involving statistics, quotes, or media\n- Source URLs documented in the story record\n- Editor notes completed\n\n## Publishing Standards Reminder\n\nNo story moves to PUBLISHED without an APPROVED status. AI-generated analysis is always labeled. Human review is always required before publication.\n\n## Note\n\nThis brief is an internal editorial document. It is not for public distribution.`,
+      category: "INDEPENDENT_MEDIA",
+      tags: ["editorial", "newsroom", "priorities", "NYX", "internal"],
+      regions: [],
+      priority: "NORMAL" as const,
+      bylineAgentName: "NYX",
+      isPinned: true,
+      status: "APPROVED" as const,
+      wordCount: 280,
+      readingTimeMin: 2,
+    },
+  ];
+
+  for (const articleData of sampleArticles) {
+    const existing = await db.article.findFirst({
+      where: { organizationId: org.id, slug: articleData.slug },
+    });
+    if (existing) {
+      console.log(`  → Article already exists: ${articleData.slug}`);
+      continue;
+    }
+    const article = await db.article.create({
+      data: {
+        slug: articleData.slug,
+        title: articleData.title,
+        subtitle: articleData.subtitle,
+        summary: articleData.summary,
+        body: articleData.body,
+        category: articleData.category as never,
+        tags: articleData.tags,
+        regions: articleData.regions,
+        priority: articleData.priority as never,
+        isBreaking: articleData.isBreaking ?? false,
+        isPinned: articleData.isPinned ?? false,
+        bylineAgentName: articleData.bylineAgentName,
+        status: articleData.status as never,
+        wordCount: articleData.wordCount,
+        readingTimeMin: articleData.readingTimeMin,
+        organizationId: org.id,
+      },
+    });
+    // Initial revision
+    await db.articleRevision.create({
+      data: {
+        articleId: article.id,
+        revisionNumber: 1,
+        title: article.title,
+        body: article.body,
+        summary: article.summary,
+        changeNote: "Initial seed",
+        isAiGenerated: false,
+      },
+    });
+    console.log(`✓ Article: "${articleData.title.slice(0, 60)}…"`);
+  }
+
   console.log("\n✅ Seed complete.");
   console.log(
     "⚠  All sources are seeded as DISCONNECTED/disabled. Use the Source Manager to test and enable each one."
