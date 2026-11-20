@@ -21,24 +21,27 @@ model Organization {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  members   OrganizationMember[]
-  agents    Agent[]
-  teams     Team[]
-  tasks     Task[]
+  members      OrganizationMember[]
+  agents       Agent[]
+  teams        Team[]
+  tasks        Task[]
+  sources      Source[]
+  evidenceItems EvidenceItem[]
+  aiModels     AIModel[]
 
   @@map("organizations")
 }
 
 model OrganizationMember {
-  id             String           @id @default(cuid())
-  role           OrgRole          @default(VIEWER)
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
+  id             String       @id @default(cuid())
+  role           OrgRole      @default(VIEWER)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
 
   userId         String
-  user           User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   organizationId String
-  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
 
   @@unique([userId, organizationId])
   @@map("organization_members")
@@ -125,6 +128,7 @@ model Agent {
   systemPrompt   String      @db.Text
   personality    String?     @db.Text
   role           String?
+  element        String?     // Earth | Fire | Life | Water | Mind | Air/Shadow
   skills         String[]    // e.g. ["web_search", "summarization"]
   tools          String[]    // e.g. ["web_search", "file_read"] — enforced server-side
   voiceId        String?     // ElevenLabs voice ID (future)
@@ -132,11 +136,11 @@ model Agent {
   createdAt      DateTime    @default(now())
   updatedAt      DateTime    @updatedAt
 
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  teamId         String?
-  team           Team?        @relation(fields: [teamId], references: [id])
-  runs           AgentRun[]
+  organizationId  String
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  teamId          String?
+  team            Team?        @relation(fields: [teamId], references: [id])
+  runs            AgentRun[]
   taskAssignments TaskAssignment[]
 
   @@unique([organizationId, slug])
@@ -239,31 +243,31 @@ enum TaskPriority {
 // ─────────────────────────────────────────────
 
 model AgentRun {
-  id          String       @id @default(cuid())
-  status      RunStatus    @default(RUNNING)
-  startedAt   DateTime     @default(now())
-  completedAt DateTime?
-  errorMessage String?     @db.Text
+  id           String       @id @default(cuid())
+  status       RunStatus    @default(RUNNING)
+  startedAt    DateTime     @default(now())
+  completedAt  DateTime?
+  errorMessage String?      @db.Text
 
-  agentId     String
-  agent       Agent        @relation(fields: [agentId], references: [id], onDelete: Cascade)
-  messages    RunMessage[]
-  artifacts   TaskArtifact[]
+  agentId      String
+  agent        Agent        @relation(fields: [agentId], references: [id], onDelete: Cascade)
+  messages     RunMessage[]
+  artifacts    TaskArtifact[]
 
   @@map("agent_runs")
 }
 
 model RunMessage {
-  id        String      @id @default(cuid())
-  role      MessageRole
-  content   String      @db.Text
-  toolName  String?
-  toolInput String?     @db.Text
-  toolOutput String?    @db.Text
-  createdAt DateTime    @default(now())
+  id         String      @id @default(cuid())
+  role       MessageRole
+  content    String      @db.Text
+  toolName   String?
+  toolInput  String?     @db.Text
+  toolOutput String?     @db.Text
+  createdAt  DateTime    @default(now())
 
-  runId     String
-  run       AgentRun    @relation(fields: [runId], references: [id], onDelete: Cascade)
+  runId      String
+  run        AgentRun    @relation(fields: [runId], references: [id], onDelete: Cascade)
 
   @@map("run_messages")
 }
@@ -283,6 +287,166 @@ enum MessageRole {
 }
 
 // ─────────────────────────────────────────────
+// SOURCE MANAGER
+// ─────────────────────────────────────────────
+
+model Source {
+  id                  String               @id @default(cuid())
+  name                String
+  slug                String
+  url                 String               // publisher homepage
+  feedUrl             String?              // RSS/Atom/API endpoint
+  connectionType      SourceConnectionType
+  category            SourceCategory
+  status              SourceStatus         @default(DISCONNECTED)
+  isEnabled           Boolean              @default(true)
+  priority            Int                  @default(5)   // 1–10
+  refreshIntervalMin  Int                  @default(15)
+  languages           String[]             @default(["en"])
+  regions             String[]             @default([])
+  keywords            String[]             @default([])
+  requiresAuth        Boolean              @default(false)
+  authSecretKey       String?              // env var name only — never raw credential
+  rateLimit           String?              // human-readable, e.g. "100 req/day"
+  apiLimitations      String?              @db.Text
+  lastFetchedAt       DateTime?
+  lastSuccessAt       DateTime?
+  lastErrorAt         DateTime?
+  lastErrorMsg        String?              @db.Text
+  consecutiveErrors   Int                  @default(0)
+  notes               String?              @db.Text      // access restrictions, caveats
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  organizationId      String
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  feedItems           FeedItem[]
+
+  @@unique([organizationId, slug])
+  @@map("sources")
+}
+
+model FeedItem {
+  id               String              @id @default(cuid())
+  externalId       String?             // GUID from RSS / API item ID
+  title            String
+  excerpt          String?             @db.Text
+  originalUrl      String              // always preserved — never replaced with internal URL
+  publisher        String
+  author           String?
+  publishedAt      DateTime?           // original publication timestamp
+  retrievedAt      DateTime            @default(now())
+  imageUrl         String?
+  categories       String[]            @default([])
+  tags             String[]            @default([])
+  language         String?
+  isAiSummary      Boolean             @default(false)
+  aiSummary        String?             @db.Text        // must retain link to original source
+  aiSummaryAgentId String?             // which agent generated the summary
+  verificationStatus VerificationStatus? @default(UNVERIFIED)
+  verificationLink String?             // link to RC investigation if one exists
+  relatedSourceUrls String[]           @default([])
+  unknownSource    Boolean             @default(false) // true when original source cannot be identified
+  createdAt        DateTime            @default(now())
+
+  sourceId         String
+  source           Source              @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, externalId])
+  @@map("feed_items")
+}
+
+// AI Model Release Tracker
+model AIModel {
+  id                     String            @id @default(cuid())
+  name                   String            // e.g. "GPT-4o", "Claude 3.7 Sonnet"
+  developer              String            // e.g. "OpenAI", "Anthropic"
+  family                 String?           // e.g. "GPT-4", "Claude 3"
+  version                String?
+  previousVersion        String?
+  releaseType            ModelReleaseType
+  announcedAt            DateTime?
+  releasedAt             DateTime?
+  announcementUrl        String            // official source — required
+  modelType              String?           // "LLM" | "image" | "multimodal" | "code" | "reasoning"
+  isOpenWeight           Boolean?
+  license                String?
+  contextWindow          Int?              // tokens — only if officially documented
+  isMultimodal           Boolean?
+  hasCodeCapability      Boolean?
+  hasReasoningCapability Boolean?
+  hasAgentCapability     Boolean?
+  apiAvailable           Boolean?
+  pricingUrl             String?           // link to official pricing — not stored as text
+  newCapabilities        String?           @db.Text    // description — sourced only
+  benchmarkClaims        String?           @db.Text    // claims as stated in announcement + source
+  officialSources        String[]          @default([])
+  independentReporting   String[]          @default([])
+  notes                  String?           @db.Text
+  createdAt              DateTime          @default(now())
+  updatedAt              DateTime          @updatedAt
+
+  organizationId         String
+  organization           Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@map("ai_models")
+}
+
+enum SourceConnectionType {
+  RSS
+  ATOM
+  API
+  SCRAPE
+  SEARCH
+  MANUAL
+  GITHUB_RELEASES
+  SITEMAP
+}
+
+enum SourceCategory {
+  NEWS
+  WORLD
+  US_POLITICS
+  BUSINESS
+  ECONOMY
+  TECHNOLOGY
+  AI
+  CYBERSECURITY
+  SCIENCE
+  RESEARCH
+  SOCIAL_MEDIA
+  ENTERTAINMENT
+  LOCAL
+  INTERNATIONAL
+  GOVERNMENT
+  OFFICIAL_STATEMENTS
+  PUBLIC_RECORDS
+  INDEPENDENT_MEDIA
+}
+
+enum SourceStatus {
+  LIVE          // active connection, data flowing within tolerance
+  CONNECTED     // connection established, may be rate-limited
+  DEGRADED      // connection exists but returning errors/partial data
+  DISCONNECTED  // connection lost
+  DEMO          // no connection — displaying demo/simulated content only
+  UNAVAILABLE   // integration not established (access restrictions, TOS, no API)
+}
+
+enum ModelReleaseType {
+  NEW_MODEL
+  MAJOR_RELEASE
+  MODEL_UPDATE
+  PREVIEW
+  EXPERIMENTAL
+  OPEN_WEIGHT_RELEASE
+  RESEARCH_MODEL
+  API_UPDATE
+  PRODUCT_LAUNCH
+  BENCHMARK_UPDATE
+}
+
+// ─────────────────────────────────────────────
 // REALITY CHECK — EVIDENCE & VERIFICATION
 // ─────────────────────────────────────────────
 
@@ -293,31 +457,48 @@ model EvidenceItem {
   verificationStatus   VerificationStatus @default(UNVERIFIED)
   confidenceScore      Float?             // 0.0–1.0, SEPARATE from verificationStatus
   analysisNotes        String?            @db.Text
+  isAiAnalysis         Boolean            @default(false)   // true when AI generated the analysis
   humanReviewRequired  Boolean            @default(true)
   humanReviewedAt      DateTime?
   humanReviewedBy      String?
   mediaUrl             String?
   mediaType            String?            // "image" | "audio" | "video"
+  feedItemId           String?            // FeedItem that triggered this verification, if any
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
 
+  organizationId       String
+  organization         Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   sources              EvidenceSource[]
 
   @@map("evidence_items")
 }
 
 model EvidenceSource {
-  id             String       @id @default(cuid())
+  id             String      @id @default(cuid())
   url            String?
   title          String?
-  description    String?      @db.Text
+  description    String?     @db.Text
   credibility    String?
-  createdAt      DateTime     @default(now())
+  sourceRole     SourceRole  @default(SECONDARY)
+  isAiGenerated  Boolean     @default(false)   // true if this source was produced by AI analysis
+  retrievedAt    DateTime    @default(now())
+  unlinkedSource Boolean     @default(false)   // true when original URL cannot be identified
+  unlinkedReason String?
+  createdAt      DateTime    @default(now())
 
   evidenceItemId String
   evidenceItem   EvidenceItem @relation(fields: [evidenceItemId], references: [id], onDelete: Cascade)
 
   @@map("evidence_sources")
+}
+
+enum SourceRole {
+  PRIMARY
+  SECONDARY
+  CORROBORATION
+  CONTRADICTION
+  DUPLICATE
 }
 
 enum VerificationStatus {
