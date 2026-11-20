@@ -3,990 +3,991 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>REBEL RELAY — Counter Culture News</title>
+<title>REBEL RELAY Platform</title>
 <style>
-/* ── RESET & BASE ─────────────────────────────────── */
+/* ═══════════════════════════════════════════════════
+   RESET & TOKENS
+═══════════════════════════════════════════════════ */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 :root{
-  --bg:#0a0c10;
-  --bg2:#111318;
-  --bg3:#181b22;
-  --border:#1e2330;
-  --border2:#252b38;
-  --text:#e8ecf4;
-  --muted:#7a8499;
-  --accent:#3b7fff;
-  --accent2:#5b9bff;
-  --red:#ff4444;
-  --orange:#ff8c00;
-  --green:#22d47a;
-  --yellow:#f5c842;
-  --purple:#9b6bfa;
-  --cyan:#22d4d4;
-  --terra:#22d47a;
-  --ghost:#ff4444;
-  --root:#3b7fff;
-  --echo:#22d4d4;
-  --oracle:#9b6bfa;
-  --nyx:#f5c842;
+  --bg:#090c12;--bg2:#0f1219;--bg3:#151b24;--bg4:#1a2030;
+  --border:#1c2535;--border2:#232d40;
+  --text:#dce4f0;--muted:#6b7a94;--faint:#3a4558;
+  --accent:#3b82f6;--accent2:#60a5fa;
+  --red:#f43f5e;--orange:#f97316;--green:#22c55e;
+  --yellow:#eab308;--purple:#a855f7;--cyan:#06b6d4;
+  --terra:#22c55e;--ghost:#f43f5e;--root:#3b82f6;
+  --echo:#06b6d4;--oracle:#a855f7;--nyx:#eab308;
+  --ccn:#e11d48;
 }
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--text);font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.6;overflow-x:hidden}
-a{color:inherit;text-decoration:none}
-img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none;cursor:pointer}
+button{cursor:pointer;font-family:inherit}
 
-/* ── MOCK DATA BADGE ──────────────────────────────── */
-.mock{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:#f5c842;background:rgba(245,200,66,.12);border:1px solid rgba(245,200,66,.25);padding:1px 7px;border-radius:3px}
-.mock::before{content:"◆";font-size:8px}
+/* ═══════════════════════════════════════════════════
+   PAGES
+═══════════════════════════════════════════════════ */
+.rr-page{display:none}
+.rr-page.active{display:block}
 
-/* ── BREAKING BANNER ──────────────────────────────── */
-.breaking-banner{background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:7px 20px;display:flex;gap:12px;align-items:center;overflow:hidden;white-space:nowrap}
-.breaking-label{background:rgba(0,0,0,.3);padding:2px 8px;border-radius:3px;letter-spacing:.8px;flex-shrink:0}
-.breaking-scroll{overflow:hidden;flex:1}
-.breaking-track{display:inline-block;animation:scroll-left 30s linear infinite}
-@keyframes scroll-left{0%{transform:translateX(100vw)}100%{transform:translateX(-100%)}}
-.breaking-sep{margin:0 20px;opacity:.4}
+/* ═══════════════════════════════════════════════════
+   SHELL NAV
+═══════════════════════════════════════════════════ */
+.shell-nav{background:rgba(9,12,18,.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;width:100%}
+.shell-top{max-width:1480px;margin:0 auto;padding:0 20px;height:52px;display:flex;align-items:center;gap:0}
+.shell-logo{display:flex;align-items:center;gap:0;padding-right:20px;border-right:1px solid var(--border2)}
+.logo-rr{font-size:16px;font-weight:900;letter-spacing:-.3px;color:#fff}
+.logo-rr b{color:var(--accent)}
+.logo-ccn{font-size:11px;font-weight:700;color:var(--ccn);letter-spacing:.4px;margin-left:10px;padding-left:10px;border-left:1px solid var(--border2)}
+.nav-items{display:flex;align-items:center;gap:1px;padding:0 12px;flex:1}
+.nav-link{font-size:12px;font-weight:600;padding:5px 11px;border-radius:5px;color:var(--muted);transition:all .15s;white-space:nowrap;letter-spacing:.2px}
+.nav-link:hover{color:var(--text);background:rgba(255,255,255,.04)}
+.nav-link.active{color:#fff;background:rgba(59,130,246,.15);border:1px solid rgba(59,130,246,.2)}
+.nav-link.nav-ccn.active{background:rgba(225,29,72,.12);border-color:rgba(225,29,72,.25);color:var(--ccn)}
+.nav-link.nav-rr.active{background:rgba(59,130,246,.12);border-color:rgba(59,130,246,.25);color:var(--accent)}
+.nav-link.nav-rc.active{background:rgba(6,182,212,.12);border-color:rgba(6,182,212,.25);color:var(--cyan)}
+.shell-right{display:flex;align-items:center;gap:8px;padding-left:12px;border-left:1px solid var(--border2)}
+.live-badge{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border2);padding:4px 10px;border-radius:5px;font-size:11px;font-weight:700;color:var(--yellow);cursor:pointer}
+.live-dot{width:5px;height:5px;background:var(--red);border-radius:50%;animation:blink 1.2s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.mock-global{font-size:10px;font-weight:700;padding:3px 8px;background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.2);border-radius:4px;color:var(--yellow);letter-spacing:.4px}
 
-/* ── TOP NAV ──────────────────────────────────────── */
-nav{background:rgba(10,12,16,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
-.nav-inner{max-width:1400px;margin:0 auto;padding:0 20px;height:56px;display:flex;align-items:center;gap:24px}
-.logo{font-size:18px;font-weight:900;letter-spacing:-.5px;color:#fff}
-.logo span{color:var(--accent)}
-.logo-sub{font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-left:8px;border-left:1px solid var(--border2);padding-left:8px}
-.nav-links{display:flex;gap:2px;margin-left:auto}
-.nav-link{font-size:12px;font-weight:600;padding:6px 12px;border-radius:6px;color:var(--muted);transition:all .15s;letter-spacing:.3px}
-.nav-link:hover,.nav-link.active{color:#fff;background:var(--border)}
-.nav-cta{font-size:12px;font-weight:700;padding:6px 14px;background:var(--accent);color:#fff;border-radius:6px;letter-spacing:.3px}
-.nav-cta:hover{background:var(--accent2)}
-.report-badge{display:flex;align-items:center;gap:6px;background:var(--border);border:1px solid var(--border2);padding:5px 12px;border-radius:6px;font-size:11px;font-weight:700;color:var(--yellow);cursor:pointer}
-.report-badge .dot{width:6px;height:6px;background:var(--red);border-radius:50%;animation:pulse 1.5s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+/* ═══════════════════════════════════════════════════
+   BREAKING TICKER
+═══════════════════════════════════════════════════ */
+.ticker{background:var(--red);padding:5px 0;overflow:hidden;white-space:nowrap}
+.ticker-inner{display:inline-flex;gap:0;animation:ticker 40s linear infinite}
+.ticker-inner:hover{animation-play-state:paused}
+.ticker-seg{display:inline-flex;align-items:center;gap:0;padding:0 24px;font-size:12px;font-weight:600;color:#fff}
+.ticker-sep{color:rgba(255,255,255,.4);margin:0 4px}
+.ticker-label{background:rgba(0,0,0,.25);padding:1px 7px;border-radius:3px;font-size:10px;font-weight:800;letter-spacing:.6px;margin-right:10px}
+@keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 
-/* ── MAIN LAYOUT ──────────────────────────────────── */
-.page{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+/* ═══════════════════════════════════════════════════
+   SHARED LAYOUT HELPERS
+═══════════════════════════════════════════════════ */
+.page-wrap{max-width:1480px;margin:0 auto;padding:24px 20px 60px}
+.sec-hdr{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.sec-lbl{font-size:10px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:2px 8px;border-radius:3px;border:1px solid;white-space:nowrap}
+.sec-lbl.blue{color:var(--accent);border-color:rgba(59,130,246,.3);background:rgba(59,130,246,.06)}
+.sec-lbl.red{color:var(--red);border-color:rgba(244,63,94,.3);background:rgba(244,63,94,.06)}
+.sec-lbl.cyan{color:var(--cyan);border-color:rgba(6,182,212,.3);background:rgba(6,182,212,.06)}
+.sec-lbl.green{color:var(--green);border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.06)}
+.sec-lbl.yellow{color:var(--yellow);border-color:rgba(234,179,8,.3);background:rgba(234,179,8,.06)}
+.sec-lbl.purple{color:var(--purple);border-color:rgba(168,85,247,.3);background:rgba(168,85,247,.06)}
+.sec-title{font-size:15px;font-weight:800;color:#fff}
+.mock{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--yellow);background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.2);padding:1px 6px;border-radius:3px;margin-left:auto}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.card-hdr{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px}
 
-/* ── SECTION HEADERS ──────────────────────────────── */
-.section-header{display:flex;align-items:center;gap:10px;margin-bottom:16px}
-.section-label{font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(59,127,255,.3);padding:2px 8px;border-radius:3px}
-.section-title{font-size:16px;font-weight:800;color:#fff}
-.section-sub{font-size:12px;color:var(--muted);margin-left:auto}
+/* Agent tags */
+.at{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;text-transform:uppercase;letter-spacing:.3px;white-space:nowrap}
+.at.terra{background:rgba(34,197,94,.12);color:var(--terra);border:1px solid rgba(34,197,94,.22)}
+.at.ghost{background:rgba(244,63,94,.12);color:var(--ghost);border:1px solid rgba(244,63,94,.22)}
+.at.root{background:rgba(59,130,246,.12);color:var(--root);border:1px solid rgba(59,130,246,.22)}
+.at.echo{background:rgba(6,182,212,.12);color:var(--echo);border:1px solid rgba(6,182,212,.22)}
+.at.oracle{background:rgba(168,85,247,.12);color:var(--oracle);border:1px solid rgba(168,85,247,.22)}
+.at.nyx{background:rgba(234,179,8,.12);color:var(--nyx);border:1px solid rgba(234,179,8,.22)}
+.at.ccn{background:rgba(225,29,72,.12);color:var(--ccn);border:1px solid rgba(225,29,72,.22)}
 
-/* ── HERO ─────────────────────────────────────────── */
-.hero{display:grid;grid-template-columns:1fr 380px;gap:16px;margin-bottom:32px}
-.hero-main{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;position:relative;cursor:pointer;transition:border-color .2s}
-.hero-main:hover{border-color:var(--border2)}
-.hero-img{width:100%;height:280px;background:linear-gradient(135deg,#0d1a2e 0%,#1a0d2e 50%,#0d2e1a 100%);display:flex;align-items:flex-end;padding:0}
-.hero-img-inner{width:100%;background:linear-gradient(to top,rgba(10,12,16,1) 0%,rgba(10,12,16,.7) 50%,transparent 100%);padding:24px}
-.hero-category{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
-.hero-title{font-size:22px;font-weight:800;line-height:1.3;color:#fff;margin-bottom:8px}
-.hero-meta{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted)}
-.agent-tag{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.4px}
-.agent-tag.terra{background:rgba(34,212,122,.15);color:var(--terra);border:1px solid rgba(34,212,122,.25)}
-.agent-tag.ghost{background:rgba(255,68,68,.15);color:var(--ghost);border:1px solid rgba(255,68,68,.25)}
-.agent-tag.root{background:rgba(59,127,255,.15);color:var(--root);border:1px solid rgba(59,127,255,.25)}
-.agent-tag.echo{background:rgba(34,212,212,.15);color:var(--echo);border:1px solid rgba(34,212,212,.25)}
-.agent-tag.oracle{background:rgba(155,107,250,.15);color:var(--oracle);border:1px solid rgba(155,107,250,.25)}
-.agent-tag.nyx{background:rgba(245,200,66,.15);color:var(--nyx);border:1px solid rgba(245,200,66,.25)}
-.hero-side{display:flex;flex-direction:column;gap:12px}
-.hero-side-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:border-color .2s;flex:1}
-.hero-side-card:hover{border-color:var(--border2)}
-.hero-side-cat{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
-.hero-side-title{font-size:13px;font-weight:700;line-height:1.4;color:#fff;margin-bottom:8px}
-.hero-side-meta{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
-.verified{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:1px 6px;border-radius:3px}
-.verified.confirmed{background:rgba(34,212,122,.15);color:var(--green);border:1px solid rgba(34,212,122,.2)}
-.verified.unverified{background:rgba(245,200,66,.1);color:var(--yellow);border:1px solid rgba(245,200,66,.2)}
-.verified.disputed{background:rgba(255,68,68,.1);color:var(--red);border:1px solid rgba(255,68,68,.2)}
+/* Verification badges */
+.vb{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;padding:2px 8px;border-radius:4px;letter-spacing:.3px}
+.vb.confirmed{background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.22)}
+.vb.partial{background:rgba(234,179,8,.12);color:var(--yellow);border:1px solid rgba(234,179,8,.22)}
+.vb.disputed{background:rgba(244,63,94,.12);color:var(--red);border:1px solid rgba(244,63,94,.22)}
+.vb.contradicted{background:rgba(244,63,94,.18);color:#ff8fa3;border:1px solid rgba(244,63,94,.3)}
+.vb.unverified{background:rgba(107,122,148,.1);color:var(--muted);border:1px solid rgba(107,122,148,.2)}
+.vb.unknown{background:rgba(107,122,148,.08);color:var(--faint);border:1px solid rgba(107,122,148,.15)}
 
-/* ── 3-COLUMN GRID ────────────────────────────────── */
-.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:32px}
-.news-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;cursor:pointer;transition:border-color .2s}
-.news-card:hover{border-color:var(--border2)}
-.news-card-cat{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:6px}
-.news-card-title{font-size:13px;font-weight:700;line-height:1.4;color:#fff;margin-bottom:10px}
-.news-card-footer{display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted)}
+/* Stream panels */
+.stream-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stream-panel{background:var(--bg2);border:1px solid var(--border);border-radius:9px;overflow:hidden;min-height:260px}
+.stream-panel-hdr{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:var(--bg3)}
+.stream-panel-title{font-size:12px;font-weight:700;color:#fff}
+.stream-panel-src{font-size:10px;color:var(--muted);margin-left:auto}
+.stream-item{padding:10px 14px;border-bottom:1px solid var(--border);font-size:12px}
+.stream-item:last-child{border-bottom:none}
+.stream-item-title{color:var(--text);font-weight:600;line-height:1.4;margin-bottom:4px}
+.stream-item-meta{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--muted)}
+.stream-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
 
-/* ── MAP SECTION ──────────────────────────────────── */
-.map-section{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:32px}
-.map-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
-.map-container{position:relative;height:380px;background:linear-gradient(135deg,#060e1a 0%,#040d14 100%);overflow:hidden}
-.map-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(59,127,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(59,127,255,.04) 1px,transparent 1px);background-size:40px 40px}
-.map-glow{position:absolute;border-radius:50%;filter:blur(40px);opacity:.15}
-.map-marker{position:absolute;transform:translate(-50%,-50%);cursor:pointer}
-.map-dot{width:8px;height:8px;border-radius:50%;position:relative}
-.map-dot::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:1px solid currentColor;opacity:.4;animation:ripple 2s ease-out infinite}
-.map-dot.red{background:var(--red);color:var(--red)}
-.map-dot.blue{background:var(--accent);color:var(--accent)}
-.map-dot.green{background:var(--green);color:var(--green)}
-.map-dot.orange{background:var(--orange);color:var(--orange)}
-.map-dot.yellow{background:var(--yellow);color:var(--yellow)}
-@keyframes ripple{0%{transform:scale(1);opacity:.4}100%{transform:scale(2.5);opacity:0}}
-.map-label{position:absolute;top:12px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(10,12,16,.85);border:1px solid var(--border);padding:3px 8px;border-radius:4px;font-size:10px;font-weight:600;color:var(--text);pointer-events:none;opacity:0;transition:opacity .2s}
-.map-marker:hover .map-label{opacity:1}
-.map-sidebar{position:absolute;right:16px;top:16px;width:220px;background:rgba(10,12,16,.9);border:1px solid var(--border);border-radius:8px;overflow:hidden}
-.map-sidebar-header{padding:10px 12px;border-bottom:1px solid var(--border);font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.5px;text-transform:uppercase}
-.map-event{padding:10px 12px;border-bottom:1px solid var(--border);font-size:11px;display:flex;gap:8px;align-items:flex-start}
-.map-event:last-child{border-bottom:none}
-.map-event-dot{width:6px;height:6px;border-radius:50%;margin-top:3px;flex-shrink:0}
-.map-controls{position:absolute;bottom:16px;left:16px;display:flex;gap:6px}
-.map-btn{background:rgba(10,12,16,.85);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-size:11px;font-weight:600;color:var(--text);cursor:pointer;transition:all .15s}
-.map-btn:hover,.map-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
-.mock-label{position:absolute;top:12px;left:12px;z-index:10}
+/* Evidence items */
+.evidence-row{padding:14px 18px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start}
+.evidence-row:last-child{border-bottom:none}
+.evidence-claim{font-size:13px;font-weight:600;color:#fff;margin-bottom:8px;line-height:1.4}
+.evidence-sources{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.evidence-source{font-size:10px;padding:2px 8px;border-radius:4px;background:var(--bg3);border:1px solid var(--border2);color:var(--muted)}
+.evidence-source.support{border-color:rgba(34,197,94,.2);color:var(--green)}
+.evidence-source.contra{border-color:rgba(244,63,94,.2);color:var(--red)}
+.confidence-bar-wrap{margin-top:8px}
+.confidence-label{font-size:10px;color:var(--muted);margin-bottom:4px;display:flex;justify-content:space-between}
+.confidence-bar{height:4px;background:var(--border2);border-radius:2px}
+.confidence-fill{height:100%;border-radius:2px;transition:width 1s ease}
 
-/* ── 2-COLUMN LAYOUT ──────────────────────────────── */
-.col-2{display:grid;grid-template-columns:1fr 340px;gap:16px;margin-bottom:32px}
-.col-2-rev{display:grid;grid-template-columns:340px 1fr;gap:16px;margin-bottom:32px}
+/* Agent profile cards */
+.agent-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:18px;position:relative;overflow:hidden;transition:border-color .2s}
+.agent-card:hover{border-color:var(--border2)}
+.agent-card-accent{position:absolute;top:0;left:0;right:0;height:3px}
+.agent-card-icon{font-size:28px;margin-bottom:10px}
+.agent-card-name{font-size:15px;font-weight:800;color:#fff;margin-bottom:2px}
+.agent-card-role{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:8px}
+.agent-card-mission{font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:12px;font-style:italic}
+.agent-card-status{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600}
+.status-dot{width:6px;height:6px;border-radius:50%}
 
-/* ── AGENTS PANEL ─────────────────────────────────── */
-.agents-panel{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden}
-.agents-panel-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
-.agent-row{padding:14px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;cursor:pointer;transition:background .15s}
-.agent-row:last-child{border-bottom:none}
-.agent-row:hover{background:rgba(255,255,255,.02)}
-.agent-avatar{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;font-weight:700}
-.agent-info{flex:1;min-width:0}
-.agent-name{font-size:13px;font-weight:700;color:#fff;margin-bottom:2px}
-.agent-role{font-size:11px;color:var(--muted)}
-.agent-status{font-size:10px;font-weight:700;padding:2px 8px;border-radius:4px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
-.agent-status.active{background:rgba(34,212,122,.15);color:var(--green);border:1px solid rgba(34,212,122,.2)}
-.agent-status.working{background:rgba(59,127,255,.15);color:var(--accent);border:1px solid rgba(59,127,255,.2)}
-.agent-status.review{background:rgba(245,200,66,.15);color:var(--yellow);border:1px solid rgba(245,200,66,.2)}
+/* Tabs */
+.tabs{display:flex;gap:2px;padding:12px 18px;border-bottom:1px solid var(--border)}
+.tab{font-size:11px;font-weight:600;padding:4px 10px;border-radius:5px;color:var(--muted);cursor:pointer;transition:all .15s}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--border);color:#fff}
 
-/* ── TRENDS PANEL ─────────────────────────────────── */
-.trends-panel{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden}
-.trends-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
-.trend-item{padding:12px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
-.trend-item:last-child{border-bottom:none}
-.trend-rank{font-size:12px;font-weight:800;color:var(--muted);width:18px;text-align:right}
-.trend-bar-wrap{flex:1}
-.trend-name{font-size:13px;font-weight:600;color:#fff;margin-bottom:4px}
-.trend-bar{height:3px;border-radius:2px;background:var(--border2)}
-.trend-bar-fill{height:100%;border-radius:2px;transition:width .8s ease}
-.trend-meta{font-size:11px;color:var(--muted);white-space:nowrap}
-.trend-spike{font-size:10px;font-weight:700;color:var(--green);letter-spacing:.3px}
+/* Timeline */
+.timeline-item{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;gap:12px}
+.timeline-item:last-child{border-bottom:none}
+.timeline-time{font-size:10px;color:var(--muted);white-space:nowrap;padding-top:2px;width:48px}
+.timeline-dot{width:8px;height:8px;border-radius:50%;margin-top:4px;flex-shrink:0}
+.timeline-content{flex:1}
+.timeline-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:3px}
+.timeline-sub{font-size:11px;color:var(--muted)}
 
-/* ── REALITY CHECK ────────────────────────────────── */
-.rc-panel{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:32px}
-.rc-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
-.rc-brand{font-size:14px;font-weight:900;letter-spacing:.5px;color:#fff}
-.rc-brand span{color:var(--echo)}
-.rc-items{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
-.rc-item{padding:18px 20px;border-right:1px solid var(--border)}
-.rc-item:last-child{border-right:none}
-.rc-claim{font-size:12px;font-weight:600;color:#fff;margin-bottom:10px;line-height:1.5}
-.rc-verdict{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-.rc-status{font-size:11px;font-weight:800;padding:3px 10px;border-radius:4px;text-transform:uppercase;letter-spacing:.5px}
-.rc-status.confirmed{background:rgba(34,212,122,.15);color:var(--green);border:1px solid rgba(34,212,122,.25)}
-.rc-status.partial{background:rgba(245,200,66,.15);color:var(--yellow);border:1px solid rgba(245,200,66,.25)}
-.rc-status.disputed{background:rgba(255,68,68,.15);color:var(--red);border:1px solid rgba(255,68,68,.25)}
-.rc-status.unverified{background:rgba(122,132,153,.15);color:var(--muted);border:1px solid rgba(122,132,153,.25)}
-.rc-confidence{font-size:11px;color:var(--muted)}
-.rc-confidence strong{color:var(--text)}
-.rc-sources{font-size:11px;color:var(--muted);margin-top:6px}
-.rc-disclaimer{padding:10px 20px;background:rgba(245,200,66,.05);border-top:1px solid rgba(245,200,66,.15);font-size:11px;color:var(--yellow);display:flex;align-items:center;gap:8px}
+/* Stat boxes */
+.stat-box{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+.stat-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:4px}
+.stat-value{font-size:24px;font-weight:800;color:#fff;line-height:1}
+.stat-sub{font-size:11px;color:var(--muted);margin-top:4px}
 
-/* ── FEED ─────────────────────────────────────────── */
-.feed-panel{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden}
-.feed-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
-.feed-tabs{display:flex;gap:2px}
-.feed-tab{font-size:11px;font-weight:600;padding:4px 10px;border-radius:5px;cursor:pointer;color:var(--muted);transition:all .15s}
-.feed-tab.active{background:var(--border);color:#fff}
-.feed-item{padding:14px 20px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;cursor:pointer;transition:background .15s}
-.feed-item:last-child{border-bottom:none}
-.feed-item:hover{background:rgba(255,255,255,.02)}
-.feed-source{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:5px}
-.feed-title{font-size:13px;font-weight:600;color:#fff;line-height:1.4;margin-bottom:5px}
-.feed-meta{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)}
-.feed-time{font-size:11px;color:var(--muted);white-space:nowrap}
-.feed-img{width:72px;height:52px;border-radius:6px;background:var(--bg3);flex-shrink:0;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--border2);font-size:20px}
-
-/* ── SOCIAL SIGNALS ───────────────────────────────── */
-.signals-panel{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden}
-.signals-header{padding:16px 20px;border-bottom:1px solid var(--border)}
-.signal-platform{padding:14px 20px;border-bottom:1px solid var(--border)}
-.signal-platform:last-child{border-bottom:none}
-.signal-pname{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px}
-.signal-tags{display:flex;flex-wrap:wrap;gap:6px}
-.signal-tag{font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;background:var(--bg3);border:1px solid var(--border2);color:var(--text);display:flex;align-items:center;gap:5px}
-.signal-vol{font-size:10px;color:var(--green);font-weight:700}
-.signal-vol.down{color:var(--muted)}
-
-/* ── 8:00 REPORT ──────────────────────────────────── */
-.report-panel{background:linear-gradient(135deg,rgba(59,127,255,.08) 0%,rgba(155,107,250,.08) 100%);border:1px solid rgba(59,127,255,.2);border-radius:12px;overflow:hidden;margin-bottom:32px}
-.report-header{padding:20px 24px;border-bottom:1px solid rgba(59,127,255,.15);display:flex;align-items:center;justify-content:space-between}
-.report-title-block .eyebrow{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:4px}
-.report-title-block h2{font-size:20px;font-weight:900;color:#fff;letter-spacing:-.3px}
-.report-title-block .sub{font-size:12px;color:var(--muted);margin-top:2px}
-.report-play{display:flex;align-items:center;gap:10px;background:var(--accent);border:none;border-radius:8px;padding:10px 20px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:background .2s}
-.report-play:hover{background:var(--accent2)}
-.play-icon{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:12px}
-.report-segments{display:grid;grid-template-columns:repeat(5,1fr);gap:0;border-bottom:1px solid rgba(59,127,255,.15)}
-.report-seg{padding:14px 16px;border-right:1px solid rgba(59,127,255,.1);cursor:pointer;transition:background .15s}
-.report-seg:last-child{border-right:none}
-.report-seg:hover{background:rgba(59,127,255,.06)}
-.report-seg.active{background:rgba(59,127,255,.1)}
-.seg-label{font-size:9px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
-.seg-title{font-size:12px;font-weight:600;color:#fff;line-height:1.3;margin-bottom:6px}
-.seg-agent{font-size:10px}
-.report-body{padding:20px 24px;display:grid;grid-template-columns:1fr 220px;gap:20px;align-items:center}
-.report-waveform{display:flex;align-items:center;gap:3px;height:40px}
-.waveform-bar{width:3px;border-radius:2px;background:var(--accent);opacity:.7;animation:wave .8s ease-in-out infinite alternate}
-@keyframes wave{0%{transform:scaleY(.3)}100%{transform:scaleY(1)}}
-.report-excerpt{font-size:13px;line-height:1.6;color:var(--text)}
-.report-excerpt strong{color:#fff}
-.report-voices{display:flex;flex-direction:column;gap:6px}
-.voice-row{display:flex;align-items:center;gap:8px;font-size:11px}
-.voice-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.voice-label{color:var(--muted)}
-.voice-name{font-weight:700;color:#fff}
-
-/* ── FOOTER ───────────────────────────────────────── */
-footer{background:var(--bg2);border-top:1px solid var(--border);margin-top:40px;padding:40px 20px}
-.footer-inner{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:40px}
-.footer-brand .logo{font-size:20px;margin-bottom:8px}
-.footer-brand p{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px}
-.footer-tagline{font-size:11px;font-style:italic;color:var(--muted);border-left:2px solid var(--accent);padding-left:10px}
-.footer-col h4{font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
-.footer-col a{display:block;font-size:12px;color:var(--muted);padding:3px 0;transition:color .15s}
-.footer-col a:hover{color:#fff}
-.footer-bottom{max-width:1400px;margin:32px auto 0;padding-top:20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;font-size:11px;color:var(--muted)}
-.prototype-notice{background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.2);border-radius:6px;padding:6px 14px;font-size:11px;color:var(--yellow);font-weight:600}
-
-/* ── RESPONSIVE ───────────────────────────────────── */
-@media(max-width:1100px){
-  .hero{grid-template-columns:1fr}
-  .hero-side{flex-direction:row}
-  .col-2,.col-2-rev{grid-template-columns:1fr}
-  .grid-3{grid-template-columns:1fr 1fr}
-  .rc-items{grid-template-columns:1fr}
-  .rc-item{border-right:none;border-bottom:1px solid var(--border)}
-  .rc-item:last-child{border-bottom:none}
-  .report-segments{grid-template-columns:repeat(3,1fr)}
-  .footer-inner{grid-template-columns:1fr 1fr}
-}
-@media(max-width:700px){
-  .nav-links{display:none}
-  .grid-3{grid-template-columns:1fr}
-  .hero-side{flex-direction:column}
-  .report-segments{grid-template-columns:1fr 1fr}
-  .report-body{grid-template-columns:1fr}
-  .footer-inner{grid-template-columns:1fr}
-}
+/* Responsive */
+@media(max-width:1100px){.g3,.stream-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){.g2,.g3,.g4,.stream-grid{grid-template-columns:1fr}.nav-items{overflow-x:auto}}
 </style>
 </head>
 <body>
 
-<!-- BREAKING BANNER -->
-<div class="breaking-banner">
-  <span class="breaking-label">BREAKING</span>
-  <div class="breaking-scroll">
-    <span class="breaking-track">
-      UN Security Council convenes emergency session on escalating conflict · <span class="breaking-sep">·</span>
-      ECHO VERIFIED: Satellite imagery confirms military buildup near disputed border · <span class="breaking-sep">·</span>
-      ROOT ALERT: Critical vulnerability discovered in widely-used industrial control systems · <span class="breaking-sep">·</span>
-      GHOST INVESTIGATION: Leaked documents reveal offshore accounts linked to defense contractors ·  <span class="breaking-sep">·</span>
-      TERRA FIELD REPORT: Flooding displaces 40,000 in Southeast Asia as relief efforts mobilized
-    </span>
+<!-- ═══════════════════════════════════════════════
+     SHELL
+════════════════════════════════════════════════ -->
+<div class="shell-nav">
+  <div class="shell-top">
+    <div class="shell-logo">
+      <span class="logo-rr">REBEL<b>RELAY</b></span>
+      <span class="logo-ccn">Counter Culture News</span>
+    </div>
+    <nav class="nav-items">
+      <a class="nav-link nav-ccn" data-page="ccn">CCN — Newsroom</a>
+      <a class="nav-link nav-rr" data-page="relay">REBEL RELAY</a>
+      <a class="nav-link" data-page="streams">News Streams</a>
+      <a class="nav-link nav-rc" data-page="rc">Reality Check</a>
+      <a class="nav-link" data-page="report">8:00 Report</a>
+      <a class="nav-link" data-page="investigations">Investigations</a>
+      <a class="nav-link" data-page="agents">Agents</a>
+      <a class="nav-link" data-page="archive">Archive</a>
+    </nav>
+    <div class="shell-right">
+      <div class="live-badge" data-page="report">
+        <div class="live-dot"></div>8:00 Report
+      </div>
+      <span class="mock-global">◆ DEMO</span>
+    </div>
   </div>
 </div>
 
-<!-- NAV -->
-<nav>
-  <div class="nav-inner">
-    <div style="display:flex;align-items:center">
-      <div class="logo">REBEL<span>RELAY</span></div>
-      <div class="logo-sub">Counter Culture News</div>
-    </div>
-    <div class="nav-links">
-      <a class="nav-link active" href="#">Intelligence</a>
-      <a class="nav-link" href="#">Investigations</a>
-      <a class="nav-link" href="#">World</a>
-      <a class="nav-link" href="#">Cybersecurity</a>
-      <a class="nav-link" href="#rc-section">Reality Check</a>
-      <a class="nav-link" href="#agents-section">Agents</a>
-    </div>
-    <div style="display:flex;align-items:center;gap:10px;margin-left:auto">
-      <div class="report-badge" onclick="scrollToReport()">
-        <div class="dot"></div>
-        8:00 Report — LIVE
-      </div>
-      <a class="nav-cta" href="#">Subscribe</a>
+<!-- Breaking ticker (always visible) -->
+<div class="ticker">
+  <div class="ticker-inner" id="ticker1">
+    <span class="ticker-seg"><span class="ticker-label">BREAKING</span>UN Security Council emergency session ends without resolution · ECHO verified imagery shows naval buildup<span class="ticker-sep"> · </span></span>
+    <span class="ticker-seg">ROOT ALERT: Critical SCADA zero-day actively exploited in energy sector · Patch unavailable<span class="ticker-sep"> · </span></span>
+    <span class="ticker-seg">TERRA: SE Asia flooding displaces 40,000 — aid convoys blocked at border<span class="ticker-sep"> · </span></span>
+    <span class="ticker-seg">GHOST INVESTIGATION: Defense contractor network traced to 14 shell companies<span class="ticker-sep"> · </span></span>
+    <span class="ticker-seg">ORACLE ANALYSIS: Pattern match to 3 historical pre-conflict frameworks — scenario assessment issued<span class="ticker-sep"> · </span></span>
+    <span class="ticker-seg">NYX REVIEW: 3 stories cleared for publication · 2 held pending additional verification<span class="ticker-sep"> · </span></span>
+  </div>
+  <div class="ticker-inner" id="ticker2" aria-hidden="true">
+    <span class="ticker-seg"><span class="ticker-label">BREAKING</span>UN Security Council emergency session ends without resolution · ECHO verified imagery shows naval buildup<span class="ticker-sep"> · </span></span>
+    <span class="ticker-seg">ROOT ALERT: Critical SCADA zero-day actively exploited in energy sector · Patch unavailable<span class="ticker-sep"> · </span></span>
+    <span class="ticker-seg">TERRA: SE Asia flooding displaces 40,000 — aid convoys blocked at border<span class="ticker-sep"> · </span></span>
+    <span class="ticker-seg">GHOST INVESTIGATION: Defense contractor network traced to 14 shell companies<span class="ticker-sep"> · </span></span>
+    <span class="ticker-seg">ORACLE ANALYSIS: Pattern match to 3 historical pre-conflict frameworks — scenario assessment issued<span class="ticker-sep"> · </span></span>
+    <span class="ticker-seg">NYX REVIEW: 3 stories cleared for publication · 2 held pending additional verification<span class="ticker-sep"> · </span></span>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE: CCN — COUNTER CULTURE NEWS
+════════════════════════════════════════════════ -->
+<div id="page-ccn" class="rr-page">
+<div class="page-wrap">
+
+  <!-- CCN Header -->
+  <div style="text-align:center;padding:28px 0 24px;border-bottom:1px solid var(--border);margin-bottom:28px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px">Independent Intelligence Media</div>
+    <div style="font-size:36px;font-weight:900;letter-spacing:-1px;color:#fff">COUNTER CULTURE <span style="color:var(--ccn)">NEWS</span></div>
+    <div style="font-size:13px;color:var(--muted);margin-top:6px;font-style:italic">"The People's Signal. Evidence over narratives. Accountability for all."</div>
+    <div style="display:flex;justify-content:center;gap:16px;margin-top:14px;font-size:12px;color:var(--muted)">
+      <span>Thursday, November 20, 2026</span>
+      <span>·</span>
+      <span style="color:var(--green)">● Live Coverage Active</span>
+      <span>·</span>
+      <span class="mock">◆ Demo Data</span>
     </div>
   </div>
-</nav>
 
-<!-- PAGE -->
-<div class="page">
-
-  <!-- HERO -->
-  <div class="section-header" style="margin-bottom:12px">
-    <span class="section-label">Top Stories</span>
-    <span class="section-sub"><span class="mock">Demo Data</span></span>
+  <!-- Category nav -->
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:24px">
+    <span style="font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;background:var(--ccn);color:#fff">All</span>
+    <span style="font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;background:var(--bg2);border:1px solid var(--border);color:var(--muted)">World</span>
+    <span style="font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;background:var(--bg2);border:1px solid var(--border);color:var(--muted)">US Politics</span>
+    <span style="font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;background:var(--bg2);border:1px solid var(--border);color:var(--muted)">Technology & AI</span>
+    <span style="font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;background:var(--bg2);border:1px solid var(--border);color:var(--muted)">Cybersecurity</span>
+    <span style="font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;background:var(--bg2);border:1px solid var(--border);color:var(--muted)">Investigations</span>
+    <span style="font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;background:var(--bg2);border:1px solid var(--border);color:var(--muted)">Economy</span>
+    <span style="font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;background:var(--bg2);border:1px solid var(--border);color:var(--muted)">Science</span>
+    <span style="font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;background:var(--bg2);border:1px solid var(--border);color:var(--muted)">Reality Check</span>
   </div>
 
-  <div class="hero">
-    <div class="hero-main">
-      <div class="hero-img">
-        <div style="position:absolute;inset:0;background:linear-gradient(135deg,#0a1628 0%,#1a0a28 40%,#0a2818 100%);display:flex;align-items:center;justify-content:center">
-          <svg width="120" height="80" viewBox="0 0 120 80" fill="none" style="opacity:.08">
-            <circle cx="60" cy="40" r="35" stroke="#fff" stroke-width="1.5"/>
-            <line x1="25" y1="40" x2="95" y2="40" stroke="#fff" stroke-width="1"/>
-            <ellipse cx="60" cy="40" rx="18" ry="35" stroke="#fff" stroke-width="1"/>
-            <line x1="60" y1="5" x2="60" y2="75" stroke="#fff" stroke-width="1"/>
-          </svg>
-        </div>
-        <div class="hero-img-inner">
-          <div class="hero-category">World · Geopolitics</div>
-          <div class="hero-title">Emergency UN Session Fails to Reach Consensus as Regional Tensions Escalate Along Three Fronts</div>
-          <div class="hero-meta">
-            <span class="agent-tag oracle">◈ ORACLE</span>
-            <span>42 min ago</span>
-            <span>·</span>
-            <span>7 sources corroborated</span>
-            <span class="verified confirmed">✓ Partially Confirmed</span>
+  <!-- Hero -->
+  <div style="display:grid;grid-template-columns:1fr 380px;gap:16px;margin-bottom:28px">
+    <div class="card" style="cursor:pointer">
+      <div style="height:260px;background:linear-gradient(135deg,#0a1628,#1a0a28,#0d2010);position:relative;display:flex;align-items:flex-end">
+        <div style="position:absolute;inset:0;background:linear-gradient(to top,rgba(9,12,18,.98) 0%,transparent 60%)"></div>
+        <div style="position:relative;padding:24px">
+          <div style="display:flex;gap:8px;margin-bottom:10px"><span class="at oracle">ORACLE</span><span style="font-size:11px;color:var(--muted)">World · Analysis</span></div>
+          <div style="font-size:22px;font-weight:800;line-height:1.3;color:#fff;margin-bottom:10px">Emergency UN Session Collapses — Seven Nations Block Ceasefire Resolution as Tensions Escalate</div>
+          <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)">
+            <span>ORACLE · Historical Analysis</span><span>·</span><span>42 min ago</span><span>·</span>
+            <span class="vb partial">⚠ Partially Confirmed</span>
           </div>
         </div>
       </div>
     </div>
-    <div class="hero-side">
-      <div class="hero-side-card">
-        <div class="hero-side-cat">Cybersecurity · ROOT</div>
-        <div class="hero-side-title">Zero-Day Exploit Targeting Industrial SCADA Systems Actively Exploited in the Wild</div>
-        <div class="hero-side-meta">
-          <span class="agent-tag root">◈ ROOT</span>
-          <span>1h 12m ago</span>
-          <span class="verified confirmed">✓ Confirmed</span>
-        </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card" style="padding:16px;cursor:pointer;flex:1">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:6px"><span class="at root" style="font-size:9px">ROOT</span>Cybersecurity</div>
+        <div style="font-size:13px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:8px">Zero-Day Exploit Targeting Industrial SCADA Systems Actively Exploited in the Wild</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)"><span>1h 12m ago</span><span class="vb confirmed">✓ Confirmed</span></div>
       </div>
-      <div class="hero-side-card">
-        <div class="hero-side-cat">Investigation · GHOST</div>
-        <div class="hero-side-title">Defense Contractor Network Traced to 14 Shell Companies Across Three Jurisdictions</div>
-        <div class="hero-side-meta">
-          <span class="agent-tag ghost">◈ GHOST</span>
-          <span>3h ago</span>
-          <span class="verified unverified">⚠ Under Review</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- GRID -->
-  <div class="section-header">
-    <span class="section-label">Intelligence Feed</span>
-    <span class="section-sub"><span class="mock">Demo Data</span></span>
-  </div>
-  <div class="grid-3">
-    <div class="news-card">
-      <div class="news-card-cat"><span class="agent-tag terra" style="font-size:9px">TERRA</span> Field Report</div>
-      <div class="news-card-title">Flood Crisis Deepens as Aid Convoys Blocked at Myanmar Border — 40,000 Displaced</div>
-      <div class="news-card-footer">
-        <span>2h ago · AP Wire + 3 sources</span>
-        <span class="verified confirmed">✓ Confirmed</span>
-      </div>
-    </div>
-    <div class="news-card">
-      <div class="news-card-cat"><span class="agent-tag oracle" style="font-size:9px">ORACLE</span> Analysis</div>
-      <div class="news-card-title">Historical Pattern: 7 of the Last 8 Regional Conflicts Preceded by Similar Economic Indicators</div>
-      <div class="news-card-footer">
-        <span>4h ago · ORACLE Assessment</span>
-        <span class="verified unverified">⚠ Scenario</span>
-      </div>
-    </div>
-    <div class="news-card">
-      <div class="news-card-cat"><span class="agent-tag root" style="font-size:9px">ROOT</span> Cyber</div>
-      <div class="news-card-title">Volt Typhoon Successor Group Identified — New Infrastructure Campaign Targets Energy Grid</div>
-      <div class="news-card-footer">
-        <span>5h ago · CISA + Mandiant</span>
-        <span class="verified confirmed">✓ Confirmed</span>
-      </div>
-    </div>
-    <div class="news-card">
-      <div class="news-card-cat"><span class="agent-tag ghost" style="font-size:9px">GHOST</span> Investigation</div>
-      <div class="news-card-title">Public Pension Fund Manager Under Investigation After $2.4B in Undisclosed Derivatives Exposure</div>
-      <div class="news-card-footer">
-        <span>6h ago · GHOST Dossier</span>
-        <span class="verified disputed">⚠ Disputed</span>
-      </div>
-    </div>
-    <div class="news-card">
-      <div class="news-card-cat"><span class="agent-tag echo" style="font-size:9px">ECHO</span> Verification</div>
-      <div class="news-card-title">Viral Video Claiming to Show Missile Strike Identified as Edited Footage from 2022 Conflict</div>
-      <div class="news-card-footer">
-        <span>7h ago · ECHO Verified</span>
-        <span class="verified disputed">✗ Contradicted</span>
-      </div>
-    </div>
-    <div class="news-card">
-      <div class="news-card-cat"><span class="agent-tag nyx" style="font-size:9px">NYX</span> Editorial</div>
-      <div class="news-card-title">NYX Review: Three Competing Narratives on Central Bank Digital Currency Rollout — What the Evidence Shows</div>
-      <div class="news-card-footer">
-        <span>8h ago · Editorial Brief</span>
-        <span class="verified unverified">⚠ Partial</span>
+      <div class="card" style="padding:16px;cursor:pointer;flex:1">
+        <div style="font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;display:flex;align-items:center;gap:6px"><span class="at ghost" style="font-size:9px">GHOST</span>Investigation</div>
+        <div style="font-size:13px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:8px">Defense Contractor Network Traced to 14 Shell Companies Across Three Jurisdictions</div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)"><span>3h ago</span><span class="vb partial">⚠ Under Review</span></div>
       </div>
     </div>
   </div>
 
-  <!-- MAP -->
-  <div class="section-header">
-    <span class="section-label">Global Intelligence Map</span>
-    <span class="section-sub"><span class="mock">Demo Data — Interactive map planned with deck.gl</span></span>
-  </div>
-  <div class="map-section">
-    <div class="map-header">
-      <span style="font-size:13px;font-weight:700;color:#fff">Live Intelligence Overview</span>
-      <span style="font-size:11px;color:var(--muted);margin-left:8px">Updated 4 min ago</span>
-      <div style="margin-left:auto;display:flex;gap:12px;font-size:11px;color:var(--muted)">
-        <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:50%;background:var(--red);display:inline-block"></span>Conflict</span>
-        <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block"></span>Cyber</span>
-        <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block"></span>Field</span>
-        <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:50%;background:var(--orange);display:inline-block"></span>Economic</span>
-      </div>
+  <!-- Story grid -->
+  <div class="sec-hdr"><span class="sec-lbl red">Latest Stories</span><span class="sec-title">Today's Coverage</span><span class="mock">Demo Data</span></div>
+  <div class="g3" style="margin-bottom:28px">
+    <div class="card" style="padding:16px;cursor:pointer">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><span class="at terra">TERRA</span><span style="font-size:10px;color:var(--muted)">Field Report · 2h ago</span></div>
+      <div style="font-size:13px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:8px">Flood Crisis Deepens as Aid Convoys Blocked at Myanmar Border — 40,000 Displaced</div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:10px">TERRA reports from the field as relief organizations warn of critical supply shortages affecting displaced communities across three provinces.</div>
+      <span class="vb confirmed">✓ Confirmed</span>
     </div>
-    <div class="map-container">
-      <div class="map-grid"></div>
-      <div class="mock-label"><span class="mock">Demo Map — deck.gl / globe.gl planned</span></div>
-
-      <!-- Glows -->
-      <div class="map-glow" style="width:300px;height:300px;background:var(--accent);top:10%;left:40%"></div>
-      <div class="map-glow" style="width:200px;height:200px;background:var(--red);top:30%;left:65%"></div>
-      <div class="map-glow" style="width:150px;height:150px;background:var(--green);bottom:20%;left:20%"></div>
-
-      <!-- Markers -->
-      <div class="map-marker" style="left:52%;top:35%">
-        <div class="map-dot blue"></div>
-        <div class="map-label">Brussels — NATO Emergency Meeting</div>
-      </div>
-      <div class="map-marker" style="left:67%;top:38%">
-        <div class="map-dot red"></div>
-        <div class="map-label">Kyiv — Conflict Update</div>
-      </div>
-      <div class="map-marker" style="left:72%;top:42%">
-        <div class="map-dot red"></div>
-        <div class="map-label">Black Sea — Naval Activity</div>
-      </div>
-      <div class="map-marker" style="left:78%;top:48%">
-        <div class="map-dot orange"></div>
-        <div class="map-label">Tehran — Economic Sanctions</div>
-      </div>
-      <div class="map-marker" style="left:85%;top:52%">
-        <div class="map-dot blue"></div>
-        <div class="map-label">New Delhi — Cyber Incident</div>
-      </div>
-      <div class="map-marker" style="left:88%;top:45%">
-        <div class="map-dot red"></div>
-        <div class="map-label">South China Sea — Disputed Waters</div>
-      </div>
-      <div class="map-marker" style="left:22%;top:58%">
-        <div class="map-dot green"></div>
-        <div class="map-label">Caracas — Field Report</div>
-      </div>
-      <div class="map-marker" style="left:30%;top:40%">
-        <div class="map-dot orange"></div>
-        <div class="map-label">New York — Financial Alert</div>
-      </div>
-      <div class="map-marker" style="left:55%;top:65%">
-        <div class="map-dot green"></div>
-        <div class="map-label">Nairobi — Field Report: Floods</div>
-      </div>
-
-      <!-- Sidebar -->
-      <div class="map-sidebar">
-        <div class="map-sidebar-header">Active Events (14)</div>
-        <div class="map-event">
-          <div class="map-event-dot" style="background:var(--red)"></div>
-          <div><span style="color:#fff;font-weight:600">Conflict Escalation</span><br>Eastern Europe · 3 reports</div>
-        </div>
-        <div class="map-event">
-          <div class="map-event-dot" style="background:var(--accent)"></div>
-          <div><span style="color:#fff;font-weight:600">Cyber Campaign</span><br>Energy sector · 2 incidents</div>
-        </div>
-        <div class="map-event">
-          <div class="map-event-dot" style="background:var(--green)"></div>
-          <div><span style="color:#fff;font-weight:600">Humanitarian</span><br>SE Asia floods · TERRA active</div>
-        </div>
-        <div class="map-event">
-          <div class="map-event-dot" style="background:var(--orange)"></div>
-          <div><span style="color:#fff;font-weight:600">Economic Signal</span><br>Sanctions impact · Markets</div>
-        </div>
-      </div>
-
-      <!-- Controls -->
-      <div class="map-controls">
-        <div class="map-btn active">All</div>
-        <div class="map-btn">Conflict</div>
-        <div class="map-btn">Cyber</div>
-        <div class="map-btn">Economic</div>
-        <div class="map-btn">Field</div>
-        <div class="map-btn">3D Globe</div>
-      </div>
+    <div class="card" style="padding:16px;cursor:pointer">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><span class="at oracle">ORACLE</span><span style="font-size:10px;color:var(--muted)">Analysis · 4h ago</span></div>
+      <div style="font-size:13px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:8px">Historical Pattern: 7 of the Last 8 Regional Conflicts Preceded by Identical Economic Indicators</div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:10px">ORACLE scenario assessment maps current geopolitical conditions against historical conflict-onset frameworks. This is a scenario analysis, not a prediction.</div>
+      <span class="vb partial">⚠ Assessment / Scenario</span>
+    </div>
+    <div class="card" style="padding:16px;cursor:pointer">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><span class="at echo">ECHO</span><span style="font-size:10px;color:var(--muted)">Verification · 7h ago</span></div>
+      <div style="font-size:13px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:8px">Viral "Missile Strike" Video Identified as Edited Footage from 2022 — Metadata Confirms Archive Origin</div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:10px">ECHO media forensics analysis found geolocation inconsistencies, metadata timestamps predating the claimed event, and reverse-image matches to archived footage.</div>
+      <span class="vb contradicted">✗ Contradicted</span>
+    </div>
+    <div class="card" style="padding:16px;cursor:pointer">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><span class="at ghost">GHOST</span><span style="font-size:10px;color:var(--muted)">Investigation · 6h ago</span></div>
+      <div style="font-size:13px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:8px">Public Pension Fund Manager Under Investigation After $2.4B in Undisclosed Derivatives Exposure</div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:10px">GHOST obtained leaked internal risk reports showing systematic concealment of derivative positions from quarterly disclosures dating back 18 months.</div>
+      <span class="vb disputed">⚠ Disputed — Ongoing</span>
+    </div>
+    <div class="card" style="padding:16px;cursor:pointer">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><span class="at root">ROOT</span><span style="font-size:10px;color:var(--muted)">Cyber · 5h ago</span></div>
+      <div style="font-size:13px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:8px">Volt Typhoon Successor Group Identified — New Infrastructure Campaign Targets Energy Grid Operators</div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:10px">ROOT analysis of command-and-control infrastructure reveals overlapping TTPs with the Volt Typhoon group, targeting energy distribution operators across 4 countries.</div>
+      <span class="vb confirmed">✓ Confirmed</span>
+    </div>
+    <div class="card" style="padding:16px;cursor:pointer">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><span class="at nyx">NYX</span><span style="font-size:10px;color:var(--muted)">Editorial · 8h ago</span></div>
+      <div style="font-size:13px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:8px">NYX Editorial: Three Competing Narratives on Central Bank Digital Currency Rollout — Separating Evidence from Agenda</div>
+      <div style="font-size:11px;color:var(--muted);line-height:1.5;margin-bottom:10px">NYX examines the evidence base behind three dominant CBDC narratives, identifies the gaps in each, and assesses what the publicly available documentation actually supports.</div>
+      <span class="vb partial">⚠ Partially Confirmed</span>
     </div>
   </div>
 
-  <!-- AGENTS + TRENDS -->
-  <div id="agents-section" class="col-2" style="margin-bottom:32px">
-    <div class="agents-panel">
-      <div class="agents-panel-header">
-        <div class="section-header" style="margin-bottom:0">
-          <span class="section-label">AI Correspondents</span>
-          <span class="section-title" style="font-size:14px">The Newsroom</span>
+  <!-- 8:00 Report promo -->
+  <div style="background:linear-gradient(135deg,rgba(59,130,246,.08),rgba(168,85,247,.08));border:1px solid rgba(59,130,246,.2);border-radius:12px;padding:24px;display:flex;align-items:center;justify-content:space-between;gap:20px">
+    <div>
+      <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--accent);margin-bottom:6px">Daily AI Broadcast</div>
+      <div style="font-size:20px;font-weight:900;color:#fff;margin-bottom:4px">The 8:00 Report</div>
+      <div style="font-size:12px;color:var(--muted)">Today's edition — 6 segments · Narrated by TERRA, GHOST, ROOT, ECHO, ORACLE &amp; NYX</div>
+    </div>
+    <button onclick="navigate('report')" style="display:flex;align-items:center;gap:10px;background:var(--accent);border:none;border-radius:8px;padding:12px 20px;color:#fff;font-size:13px;font-weight:700">
+      <span style="width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center">▶</span>
+      Listen Now
+    </button>
+  </div>
+
+</div>
+</div><!-- /page-ccn -->
+
+
+<!-- ═══════════════════════════════════════════════
+     PAGE: REBEL RELAY WORKSPACE
+════════════════════════════════════════════════ -->
+<div id="page-relay" class="rr-page">
+<div class="page-wrap">
+
+  <div style="margin-bottom:24px">
+    <div style="font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);margin-bottom:6px">Intelligence Network</div>
+    <div style="font-size:24px;font-weight:900;color:#fff;margin-bottom:4px">REBEL RELAY Newsroom</div>
+    <div style="font-size:13px;color:var(--muted)">AI workforce coordination, signal monitoring, editorial workflow &amp; story development <span class="mock">Demo Data</span></div>
+  </div>
+
+  <!-- Stats row -->
+  <div class="g4" style="margin-bottom:24px">
+    <div class="stat-box"><div class="stat-label">Active Signals</div><div class="stat-value" style="color:var(--accent)">247</div><div class="stat-sub">↑ +34 in last hour</div></div>
+    <div class="stat-box"><div class="stat-label">Story Clusters</div><div class="stat-value" style="color:var(--green)">18</div><div class="stat-sub">3 high priority</div></div>
+    <div class="stat-box"><div class="stat-label">Agents Active</div><div class="stat-value" style="color:var(--yellow)">5/6</div><div class="stat-sub">NYX in editorial review</div></div>
+    <div class="stat-box"><div class="stat-label">Pending Review</div><div class="stat-value" style="color:var(--orange)">7</div><div class="stat-sub">Awaiting NYX sign-off</div></div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:1fr 320px;gap:16px">
+    <div>
+      <!-- Story clusters -->
+      <div class="sec-hdr"><span class="sec-lbl blue">Priority</span><span class="sec-title">Story Clusters</span></div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-hdr"><span style="font-size:12px;font-weight:700;color:#fff">Active Investigations &amp; Developing Stories</span><span class="mock">Demo</span></div>
+
+        <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center">
+          <div style="width:4px;height:48px;background:var(--red);border-radius:2px"></div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+              <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:3px;background:rgba(244,63,94,.15);color:var(--red);border:1px solid rgba(244,63,94,.2)">HIGH PRIORITY</span>
+              <span style="font-size:10px;color:var(--muted)">Cluster #RR-247 · 42 min ago</span>
+            </div>
+            <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:5px">UN Security Council Emergency Session — Geopolitical Escalation</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="at oracle">ORACLE</span><span class="at echo">ECHO</span><span class="at nyx">NYX</span>
+              <span style="font-size:11px;color:var(--muted)">· 7 sources · 3 agents assigned</span>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;font-weight:700;color:var(--yellow);margin-bottom:4px">In Review</div>
+            <div style="font-size:10px;color:var(--muted)">NYX reviewing</div>
+          </div>
         </div>
-        <span class="mock">Demo</span>
+
+        <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center">
+          <div style="width:4px;height:48px;background:var(--accent);border-radius:2px"></div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+              <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:3px;background:rgba(59,130,246,.15);color:var(--accent);border:1px solid rgba(59,130,246,.2)">HIGH PRIORITY</span>
+              <span style="font-size:10px;color:var(--muted)">Cluster #RR-243 · 1h ago</span>
+            </div>
+            <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:5px">SCADA Zero-Day Exploit — Energy Infrastructure</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="at root">ROOT</span><span class="at echo">ECHO</span>
+              <span style="font-size:11px;color:var(--muted)">· 5 sources · 2 agents</span>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;font-weight:700;color:var(--green);margin-bottom:4px">Cleared</div>
+            <div style="font-size:10px;color:var(--muted)">Ready to publish</div>
+          </div>
+        </div>
+
+        <div style="padding:14px 18px;border-bottom:1px solid var(--border);display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center">
+          <div style="width:4px;height:48px;background:var(--green);border-radius:2px"></div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+              <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:3px;background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.2)">ACTIVE</span>
+              <span style="font-size:10px;color:var(--muted)">Cluster #RR-241 · 2h ago</span>
+            </div>
+            <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:5px">SE Asia Flood Crisis — Humanitarian Emergency</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="at terra">TERRA</span>
+              <span style="font-size:11px;color:var(--muted)">· 4 sources · Field reporting</span>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;font-weight:700;color:var(--accent);margin-bottom:4px">Publishing</div>
+            <div style="font-size:10px;color:var(--muted)">Live updates</div>
+          </div>
+        </div>
+
+        <div style="padding:14px 18px;display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center">
+          <div style="width:4px;height:48px;background:var(--purple);border-radius:2px"></div>
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:5px">
+              <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:3px;background:rgba(168,85,247,.12);color:var(--purple);border:1px solid rgba(168,85,247,.2)">INVESTIGATING</span>
+              <span style="font-size:10px;color:var(--muted)">Cluster #RR-238 · 5h ago</span>
+            </div>
+            <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:5px">Defense Contractor Shell Company Network</div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="at ghost">GHOST</span><span class="at echo">ECHO</span>
+              <span style="font-size:11px;color:var(--muted)">· 9 sources · Deep investigation</span>
+            </div>
+          </div>
+          <div style="text-align:right">
+            <div style="font-size:11px;font-weight:700;color:var(--orange);margin-bottom:4px">Pending RC</div>
+            <div style="font-size:10px;color:var(--muted)">Awaiting ECHO</div>
+          </div>
+        </div>
       </div>
-      <div class="agent-row">
-        <div class="agent-avatar" style="background:rgba(34,212,122,.15);color:var(--terra)">🌍</div>
-        <div class="agent-info">
-          <div class="agent-name">TERRA — Earth</div>
-          <div class="agent-role">Field Reporter · "Connect the world to the people living in it."</div>
-        </div>
-        <div class="agent-status working">Reporting</div>
-      </div>
-      <div class="agent-row">
-        <div class="agent-avatar" style="background:rgba(255,68,68,.15);color:var(--ghost)">🔥</div>
-        <div class="agent-info">
-          <div class="agent-name">GHOST — Fire</div>
-          <div class="agent-role">Investigative Journalist · "Expose, investigate, hold accountable."</div>
-        </div>
-        <div class="agent-status working">Investigating</div>
-      </div>
-      <div class="agent-row">
-        <div class="agent-avatar" style="background:rgba(59,127,255,.15);color:var(--root)">⚡</div>
-        <div class="agent-info">
-          <div class="agent-name">ROOT — Life</div>
-          <div class="agent-role">Cybersecurity Analyst · "Analyze, protect, investigate the digital world."</div>
-        </div>
-        <div class="agent-status active">On Alert</div>
-      </div>
-      <div class="agent-row">
-        <div class="agent-avatar" style="background:rgba(34,212,212,.15);color:var(--echo)">💧</div>
-        <div class="agent-info">
-          <div class="agent-name">ECHO — Water</div>
-          <div class="agent-role">OSINT & Media Verification · "Verify what is real."</div>
-        </div>
-        <div class="agent-status review">In Review</div>
-      </div>
-      <div class="agent-row">
-        <div class="agent-avatar" style="background:rgba(155,107,250,.15);color:var(--oracle)">🔮</div>
-        <div class="agent-info">
-          <div class="agent-name">ORACLE — Mind</div>
-          <div class="agent-role">Historical & Futures Analyst · "Pattern recognition and foresight."</div>
-        </div>
-        <div class="agent-status working">Analyzing</div>
-      </div>
-      <div class="agent-row">
-        <div class="agent-avatar" style="background:rgba(245,200,66,.15);color:var(--nyx)">🌑</div>
-        <div class="agent-info">
-          <div class="agent-name">NYX — Air / Shadow</div>
-          <div class="agent-role">Editorial Director · "Oversee. Challenge. Coordinate."</div>
-        </div>
-        <div class="agent-status review">Editorial Review</div>
+
+      <!-- Intelligence feed -->
+      <div class="sec-hdr"><span class="sec-lbl blue">Incoming</span><span class="sec-title">Intelligence Signals</span></div>
+      <div class="card">
+        <div class="card-hdr"><span style="font-size:12px;font-weight:700;color:#fff">Raw Signals — Unverified</span><span style="font-size:10px;color:var(--red);margin-left:auto">● Live feed</span><span class="mock">Demo</span></div>
+        <div class="timeline-item"><span class="timeline-time">2m ago</span><div class="timeline-dot" style="background:var(--red)"></div><div class="timeline-content"><div class="timeline-title">Reuters: Security Council vote fails — 7 member states block resolution</div><div class="timeline-sub">Source: Reuters wire · Geopolitics · <span class="at oracle" style="font-size:9px">→ ORACLE</span></div></div></div>
+        <div class="timeline-item"><span class="timeline-time">8m ago</span><div class="timeline-dot" style="background:var(--accent)"></div><div class="timeline-content"><div class="timeline-title">HackerNews #1: "New SCADA exploit — no patch, actively exploited" [1.2k pts]</div><div class="timeline-sub">Source: Hacker News · Cybersecurity · <span class="at root" style="font-size:9px">→ ROOT</span></div></div></div>
+        <div class="timeline-item"><span class="timeline-time">14m ago</span><div class="timeline-dot" style="background:var(--yellow)"></div><div class="timeline-content"><div class="timeline-title">Google Trends BREAKOUT: "UN Security Council" +840% in 2h — global</div><div class="timeline-sub">Source: Google Trends · Signal detection · Routed to story cluster #RR-247</div></div></div>
+        <div class="timeline-item"><span class="timeline-time">19m ago</span><div class="timeline-dot" style="background:var(--green)"></div><div class="timeline-content"><div class="timeline-title">AP: Red Cross warns of critical supply shortage — road access cut to 23 villages</div><div class="timeline-sub">Source: AP Wire · Humanitarian · <span class="at terra" style="font-size:9px">→ TERRA</span></div></div></div>
+        <div class="timeline-item"><span class="timeline-time">31m ago</span><div class="timeline-dot" style="background:var(--cyan)"></div><div class="timeline-content"><div class="timeline-title">Telegram public channel: Unverified footage claiming missile impact — flagged for ECHO</div><div class="timeline-sub">Source: Telegram · Unverified · <span class="at echo" style="font-size:9px">→ ECHO for verification</span></div></div></div>
+        <div class="timeline-item"><span class="timeline-time">44m ago</span><div class="timeline-dot" style="background:var(--purple)"></div><div class="timeline-content"><div class="timeline-title">Reddit r/geopolitics: Thread on defense contractor offshore structure — 890 upvotes</div><div class="timeline-sub">Source: Reddit · Investigative lead · <span class="at ghost" style="font-size:9px">→ GHOST for investigation</span></div></div></div>
       </div>
     </div>
-    <div class="col-2" style="grid-template-columns:1fr;margin-bottom:0">
-      <div class="trends-panel">
-        <div class="trends-header">
-          <div class="section-header" style="margin-bottom:0">
-            <span class="section-label">Google Trends</span>
-            <span class="section-title" style="font-size:14px">Search Momentum</span>
-          </div>
-          <span class="mock">Demo Data</span>
+
+    <!-- Right sidebar: Agent status + NYX queue -->
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="sec-hdr" style="margin-bottom:0"><span class="sec-lbl blue">Newsroom</span><span class="sec-title">Agent Status</span></div>
+      <div class="card">
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+          <div style="width:34px;height:34px;border-radius:8px;background:rgba(34,197,94,.12);display:flex;align-items:center;justify-content:center;font-size:16px">🌍</div>
+          <div style="flex:1"><div style="font-size:12px;font-weight:700;color:#fff">TERRA</div><div style="font-size:10px;color:var(--muted)">Reporting from SE Asia</div></div>
+          <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:3px;background:rgba(59,130,246,.15);color:var(--accent);border:1px solid rgba(59,130,246,.2)">Active</span>
         </div>
-        <div class="trend-item">
-          <div class="trend-rank">1</div>
-          <div class="trend-bar-wrap">
-            <div class="trend-name">UN Security Council</div>
-            <div class="trend-bar"><div class="trend-bar-fill" style="width:92%;background:var(--red)"></div></div>
-          </div>
-          <div style="text-align:right"><div class="trend-meta">+840%</div><div class="trend-spike">BREAKOUT</div></div>
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+          <div style="width:34px;height:34px;border-radius:8px;background:rgba(244,63,94,.12);display:flex;align-items:center;justify-content:center;font-size:16px">🔥</div>
+          <div style="flex:1"><div style="font-size:12px;font-weight:700;color:#fff">GHOST</div><div style="font-size:10px;color:var(--muted)">Investigating contractor network</div></div>
+          <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:3px;background:rgba(244,63,94,.15);color:var(--ghost);border:1px solid rgba(244,63,94,.2)">Working</span>
         </div>
-        <div class="trend-item">
-          <div class="trend-rank">2</div>
-          <div class="trend-bar-wrap">
-            <div class="trend-name">SCADA vulnerability exploit</div>
-            <div class="trend-bar"><div class="trend-bar-fill" style="width:78%;background:var(--accent)"></div></div>
-          </div>
-          <div style="text-align:right"><div class="trend-meta">+320%</div><div class="trend-spike">RISING</div></div>
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+          <div style="width:34px;height:34px;border-radius:8px;background:rgba(59,130,246,.12);display:flex;align-items:center;justify-content:center;font-size:16px">⚡</div>
+          <div style="flex:1"><div style="font-size:12px;font-weight:700;color:#fff">ROOT</div><div style="font-size:10px;color:var(--muted)">SCADA threat analysis complete</div></div>
+          <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:3px;background:rgba(34,197,94,.12);color:var(--green);border:1px solid rgba(34,197,94,.2)">Done</span>
         </div>
-        <div class="trend-item">
-          <div class="trend-rank">3</div>
-          <div class="trend-bar-wrap">
-            <div class="trend-name">Myanmar flooding aid</div>
-            <div class="trend-bar"><div class="trend-bar-fill" style="width:65%;background:var(--green)"></div></div>
-          </div>
-          <div style="text-align:right"><div class="trend-meta">+210%</div><div class="trend-spike">RISING</div></div>
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+          <div style="width:34px;height:34px;border-radius:8px;background:rgba(6,182,212,.12);display:flex;align-items:center;justify-content:center;font-size:16px">💧</div>
+          <div style="flex:1"><div style="font-size:12px;font-weight:700;color:#fff">ECHO</div><div style="font-size:10px;color:var(--muted)">Verifying Telegram footage</div></div>
+          <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:3px;background:rgba(234,179,8,.12);color:var(--yellow);border:1px solid rgba(234,179,8,.2)">Verifying</span>
         </div>
-        <div class="trend-item">
-          <div class="trend-rank">4</div>
-          <div class="trend-bar-wrap">
-            <div class="trend-name">CBDC rollout opposition</div>
-            <div class="trend-bar"><div class="trend-bar-fill" style="width:52%;background:var(--orange)"></div></div>
-          </div>
-          <div style="text-align:right"><div class="trend-meta">+145%</div><div class="trend-spike">RISING</div></div>
+        <div style="padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px">
+          <div style="width:34px;height:34px;border-radius:8px;background:rgba(168,85,247,.12);display:flex;align-items:center;justify-content:center;font-size:16px">🔮</div>
+          <div style="flex:1"><div style="font-size:12px;font-weight:700;color:#fff">ORACLE</div><div style="font-size:10px;color:var(--muted)">Historical pattern analysis</div></div>
+          <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:3px;background:rgba(168,85,247,.15);color:var(--purple);border:1px solid rgba(168,85,247,.2)">Analyzing</span>
         </div>
-        <div class="trend-item">
-          <div class="trend-rank">5</div>
-          <div class="trend-bar-wrap">
-            <div class="trend-name">Pension fund investigation</div>
-            <div class="trend-bar"><div class="trend-bar-fill" style="width:40%;background:var(--purple)"></div></div>
-          </div>
-          <div style="text-align:right"><div class="trend-meta">+88%</div><div class="trend-spike">RISING</div></div>
+        <div style="padding:12px 16px;display:flex;align-items:center;gap:10px">
+          <div style="width:34px;height:34px;border-radius:8px;background:rgba(234,179,8,.12);display:flex;align-items:center;justify-content:center;font-size:16px">🌑</div>
+          <div style="flex:1"><div style="font-size:12px;font-weight:700;color:#fff">NYX</div><div style="font-size:10px;color:var(--muted)">Editorial review — 7 items</div></div>
+          <span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:3px;background:rgba(234,179,8,.15);color:var(--nyx);border:1px solid rgba(234,179,8,.2)">Reviewing</span>
         </div>
       </div>
-      <div class="signals-panel" style="margin-top:16px">
-        <div class="signals-header">
-          <div class="section-header" style="margin-bottom:0">
-            <span class="section-label">Social Signals</span>
-            <span class="section-title" style="font-size:14px">What People Are Discussing</span>
-          </div>
-          <span class="mock" style="margin-left:auto">Demo Data</span>
+
+      <!-- NYX queue -->
+      <div class="sec-hdr" style="margin-bottom:0"><span class="sec-lbl yellow">Editorial</span><span class="sec-title">NYX Review Queue</span></div>
+      <div class="card">
+        <div style="padding:10px 14px;border-bottom:1px solid var(--border)">
+          <div style="font-size:12px;font-weight:600;color:#fff;margin-bottom:4px">UN Session Collapse — ORACLE report</div>
+          <div style="display:flex;align-items:center;gap:6px"><span style="font-size:10px;color:var(--yellow)">⚠ Needs additional corroboration</span></div>
         </div>
-        <div class="signal-platform">
-          <div class="signal-pname">Reddit · r/worldnews r/geopolitics</div>
-          <div class="signal-tags">
-            <span class="signal-tag">#UNSecurity<span class="signal-vol">+1.2k posts</span></span>
-            <span class="signal-tag">#MyanmarFloods<span class="signal-vol">+890</span></span>
-            <span class="signal-tag">#CyberAttack<span class="signal-vol">+340</span></span>
-          </div>
+        <div style="padding:10px 14px;border-bottom:1px solid var(--border)">
+          <div style="font-size:12px;font-weight:600;color:#fff;margin-bottom:4px">Contractor investigation — GHOST dossier</div>
+          <div style="font-size:10px;color:var(--muted)">Legal risk assessment required</div>
         </div>
-        <div class="signal-platform">
-          <div class="signal-pname">Hacker News · Top Stories</div>
-          <div class="signal-tags">
-            <span class="signal-tag">#SCADAvuln<span class="signal-vol">+890pts</span></span>
-            <span class="signal-tag">#VoltTyphoon<span class="signal-vol">+644pts</span></span>
-            <span class="signal-tag">#ZeroDay<span class="signal-vol">+412pts</span></span>
-          </div>
+        <div style="padding:10px 14px;border-bottom:1px solid var(--border)">
+          <div style="font-size:12px;font-weight:600;color:#fff;margin-bottom:4px">CBDC narrative analysis — NYX draft</div>
+          <div style="font-size:10px;color:var(--green)">✓ Cleared for publication</div>
         </div>
-        <div class="signal-platform">
-          <div class="signal-pname">Telegram · Public Channels</div>
-          <div class="signal-tags">
-            <span class="signal-tag">Breaking military updates<span class="signal-vol">HIGH</span></span>
-            <span class="signal-tag">Independent media<span class="signal-vol">ACTIVE</span></span>
-          </div>
+        <div style="padding:10px 14px">
+          <div style="font-size:12px;font-weight:600;color:#fff;margin-bottom:4px">Myanmar flood — TERRA field report</div>
+          <div style="font-size:10px;color:var(--green)">✓ Published — live updates</div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- REALITY CHECK -->
-  <div id="rc-section" class="section-header">
-    <span class="section-label">Reality Check</span>
-    <span class="section-title">Evidence Verification</span>
-    <span class="section-sub"><span class="mock">Demo Data — ECHO Agent Outputs</span></span>
+</div>
+</div><!-- /page-relay -->
+
+
+<!-- ═══════════════════════════════════════════════
+     PAGE: NEWS STREAMS
+════════════════════════════════════════════════ -->
+<div id="page-streams" class="rr-page">
+<div class="page-wrap">
+
+  <div style="margin-bottom:20px">
+    <div style="font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);margin-bottom:6px">Multi-Source Monitoring Center</div>
+    <div style="font-size:24px;font-weight:900;color:#fff;margin-bottom:4px">News Streams</div>
+    <div style="font-size:13px;color:var(--muted)">Configurable multi-panel intelligence monitoring <span class="mock">Demo Data — Not connected to live feeds</span></div>
   </div>
-  <div class="rc-panel">
-    <div class="rc-header">
-      <div style="font-size:18px">🔍</div>
+
+  <!-- Controls -->
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+    <div style="display:flex;gap:4px;background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:3px">
+      <button style="font-size:11px;font-weight:600;padding:4px 10px;border-radius:5px;background:var(--accent);color:#fff;border:none">All Streams</button>
+      <button style="font-size:11px;font-weight:600;padding:4px 10px;border-radius:5px;background:transparent;color:var(--muted);border:none">World</button>
+      <button style="font-size:11px;font-weight:600;padding:4px 10px;border-radius:5px;background:transparent;color:var(--muted);border:none">US</button>
+      <button style="font-size:11px;font-weight:600;padding:4px 10px;border-radius:5px;background:transparent;color:var(--muted);border:none">Tech</button>
+      <button style="font-size:11px;font-weight:600;padding:4px 10px;border-radius:5px;background:transparent;color:var(--muted);border:none">Cyber</button>
+      <button style="font-size:11px;font-weight:600;padding:4px 10px;border-radius:5px;background:transparent;color:var(--muted);border:none">Signals</button>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:5px 12px;display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)">
+      <span>⟳</span> Auto-refresh: 5m
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:7px;padding:5px 12px;font-size:11px;color:var(--muted)">
+      🔍 Search streams...
+    </div>
+    <div style="margin-left:auto;font-size:11px;color:var(--muted)">12 panels active</div>
+  </div>
+
+  <!-- Stream panels grid -->
+  <div class="stream-grid">
+
+    <div class="stream-panel">
+      <div class="stream-panel-hdr">
+        <div class="stream-dot" style="background:var(--red)"></div>
+        <span class="stream-panel-title">Breaking News</span>
+        <span style="font-size:10px;padding:1px 6px;border-radius:3px;background:rgba(244,63,94,.15);color:var(--red);font-weight:700;border:1px solid rgba(244,63,94,.2)">LIVE</span>
+        <span class="stream-panel-src">Multi-source</span>
+      </div>
+      <div class="stream-item"><div class="stream-item-title">UN Security Council vote collapses — 7 nations block ceasefire resolution</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--red)"></span><span>Reuters</span><span>2m ago</span><span class="at oracle" style="font-size:9px">ORACLE</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">SCADA zero-day confirmed exploited — no patch from vendor</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--accent)"></span><span>CISA</span><span>18m ago</span><span class="at root" style="font-size:9px">ROOT</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">Flood death toll rises to 73 as Myanmar aid corridors remain closed</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--green)"></span><span>AP</span><span>34m ago</span><span class="at terra" style="font-size:9px">TERRA</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">G7 emergency call convened regarding military buildup reports</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--red)"></span><span>AFP</span><span>51m ago</span></div></div>
+    </div>
+
+    <div class="stream-panel">
+      <div class="stream-panel-hdr">
+        <div class="stream-dot" style="background:var(--yellow)"></div>
+        <span class="stream-panel-title">Google Trends</span>
+        <span class="stream-panel-src">Search Momentum <span class="mock">Demo</span></span>
+      </div>
+      <div class="stream-item">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span class="stream-item-title" style="font-size:12px">UN Security Council</span><span style="font-size:11px;font-weight:700;color:var(--red)">+840%</span></div>
+        <div style="height:3px;background:var(--border2);border-radius:2px;margin-bottom:8px"><div style="height:100%;width:92%;background:var(--red);border-radius:2px"></div></div>
+      </div>
+      <div class="stream-item">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span class="stream-item-title" style="font-size:12px">SCADA vulnerability</span><span style="font-size:11px;font-weight:700;color:var(--accent)">+320%</span></div>
+        <div style="height:3px;background:var(--border2);border-radius:2px;margin-bottom:8px"><div style="height:100%;width:72%;background:var(--accent);border-radius:2px"></div></div>
+      </div>
+      <div class="stream-item">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span class="stream-item-title" style="font-size:12px">Myanmar flooding</span><span style="font-size:11px;font-weight:700;color:var(--green)">+210%</span></div>
+        <div style="height:3px;background:var(--border2);border-radius:2px;margin-bottom:8px"><div style="height:100%;width:60%;background:var(--green);border-radius:2px"></div></div>
+      </div>
+      <div class="stream-item">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px"><span class="stream-item-title" style="font-size:12px">CBDC rollout opposition</span><span style="font-size:11px;font-weight:700;color:var(--orange)">+145%</span></div>
+        <div style="height:3px;background:var(--border2);border-radius:2px"><div style="height:100%;width:48%;background:var(--orange);border-radius:2px"></div></div>
+      </div>
+    </div>
+
+    <div class="stream-panel">
+      <div class="stream-panel-hdr">
+        <div class="stream-dot" style="background:var(--accent)"></div>
+        <span class="stream-panel-title">Cybersecurity</span>
+        <span class="stream-panel-src">ROOT Monitor</span>
+      </div>
+      <div class="stream-item"><div class="stream-item-title">CISA Advisory: ICS-CERT-2026-089 — Siemens SCADA critical auth bypass CVE-2026-4472</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--accent)"></span><span>CISA</span><span>18m ago</span><span class="vb confirmed" style="font-size:9px">✓</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">Volt Typhoon successor TTPs confirmed in 4-country energy campaign — Mandiant</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--accent)"></span><span>Mandiant</span><span>5h ago</span><span class="vb confirmed" style="font-size:9px">✓</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">New malware family "CloudMimicry" evades detection by abusing legitimate cloud APIs</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--accent)"></span><span>Wired</span><span>1h 20m ago</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">Senate AI accountability bill passes committee — training data disclosure required</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--purple)"></span><span>The Hill</span><span>2h ago</span></div></div>
+    </div>
+
+    <div class="stream-panel">
+      <div class="stream-panel-hdr">
+        <div class="stream-dot" style="background:var(--orange)"></div>
+        <span class="stream-panel-title">Reddit Communities</span>
+        <span class="stream-panel-src">r/worldnews · r/geopolitics <span class="mock">Demo</span></span>
+      </div>
+      <div class="stream-item"><div class="stream-item-title">"UN veto breakdown explains why the resolution never had a chance" [r/geopolitics · 2.4k]</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--orange)"></span><span>Reddit</span><span>8m ago</span><span class="at oracle" style="font-size:9px">→ ORACLE</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">"Researcher confirms SCADA PoC exploit — video demo" [r/netsec · 1.8k]</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--accent)"></span><span>Reddit</span><span>22m ago</span><span class="at root" style="font-size:9px">→ ROOT</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">"Offshore company filings matching defense contractor names" [r/investing · 890]</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--orange)"></span><span>Reddit</span><span>3h ago</span><span class="at ghost" style="font-size:9px">→ GHOST</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">"Local communities still cut off — no government response" [r/myanmar · 440]</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--green)"></span><span>Reddit</span><span>4h ago</span><span class="at terra" style="font-size:9px">→ TERRA</span></div></div>
+    </div>
+
+    <div class="stream-panel">
+      <div class="stream-panel-hdr">
+        <div class="stream-dot" style="background:var(--cyan)"></div>
+        <span class="stream-panel-title">Telegram Channels</span>
+        <span class="stream-panel-src">Public channels <span class="mock">Demo · Unverified</span></span>
+      </div>
+      <div style="padding:8px 14px;background:rgba(234,179,8,.06);border-bottom:1px solid var(--border);font-size:10px;color:var(--yellow)">⚠ All Telegram content is unverified — routed to ECHO for review</div>
+      <div class="stream-item"><div class="stream-item-title">Footage claiming explosion near refinery [Channel: EastEuroWatch] — ECHO assigned</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--red)"></span><span>Telegram</span><span>31m ago</span><span class="vb unverified" style="font-size:9px">Unverified</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">Independent reporter: "Roads still flooded — no access from north side" with photos</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--green)"></span><span>Telegram</span><span>58m ago</span><span class="vb unverified" style="font-size:9px">Unverified</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">Breaking: Multiple ships diverted from Strait per shipping tracker channel</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--orange)"></span><span>Telegram</span><span>1h 10m ago</span><span class="vb unverified" style="font-size:9px">Unverified</span></div></div>
+    </div>
+
+    <div class="stream-panel">
+      <div class="stream-panel-hdr">
+        <div class="stream-dot" style="background:var(--purple)"></div>
+        <span class="stream-panel-title">Hacker News</span>
+        <span class="stream-panel-src">Top &amp; New <span class="mock">Demo</span></span>
+      </div>
+      <div class="stream-item"><div class="stream-item-title">Ask HN: Has anyone reproduced the SCADA CVE? [1.2k pts · 234 comments]</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--purple)"></span><span>HN</span><span>18m ago</span><span class="at root" style="font-size:9px">→ ROOT</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">AI-generated deepfake detection accuracy hits wall at 72% — new study [890 pts]</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--purple)"></span><span>HN</span><span>2h ago</span><span class="at echo" style="font-size:9px">→ ECHO</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">Show HN: Open-source OSINT framework for supply chain analysis [640 pts]</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--purple)"></span><span>HN</span><span>3h ago</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">Cloudflare post-mortem: BGP hijacking lasted 4 minutes, affected 23 ASNs [510 pts]</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--purple)"></span><span>HN</span><span>4h ago</span><span class="at root" style="font-size:9px">→ ROOT</span></div></div>
+    </div>
+
+    <div class="stream-panel">
+      <div class="stream-panel-hdr">
+        <div class="stream-dot" style="background:var(--text)"></div>
+        <span class="stream-panel-title">International News</span>
+        <span class="stream-panel-src">RSS Aggregation</span>
+      </div>
+      <div class="stream-item"><div class="stream-item-title">G7 foreign ministers issue joint communiqué on humanitarian corridor access</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--text)"></span><span>Reuters</span><span>14m ago</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">IMF downgrades regional growth forecast citing escalating conflict risk</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--text)"></span><span>Financial Times</span><span>1h ago</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">WHO dispatches emergency medical teams to flood-affected provinces</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--text)"></span><span>BBC</span><span>2h ago</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">Japan scrambles jets after radar contact over disputed island chain</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--text)"></span><span>Kyodo</span><span>3h ago</span></div></div>
+    </div>
+
+    <div class="stream-panel">
+      <div class="stream-panel-hdr">
+        <div class="stream-dot" style="background:var(--green)"></div>
+        <span class="stream-panel-title">YouTube Intelligence</span>
+        <span class="stream-panel-src">Trending &amp; News <span class="mock">Demo</span></span>
+      </div>
+      <div class="stream-item"><div class="stream-item-title">🔴 LIVE: Al Jazeera — UN Emergency Session Coverage · 2.1M watching</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--red)"></span><span>Al Jazeera</span><span style="color:var(--red)">● LIVE</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">"SCADA Vulnerability Explained in 10 Minutes" · Security researcher · 340K views</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--green)"></span><span>YouTube</span><span>3h ago</span><span class="at root" style="font-size:9px">→ ROOT</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">"Myanmar Ground Report — Day 3 of Flooding" · BBC · 890K views</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--green)"></span><span>BBC</span><span>1h ago</span><span class="at terra" style="font-size:9px">→ TERRA</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">"Analyzing the UN Vote: What Just Happened?" · Foreign Policy Explainer · 240K</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--green)"></span><span>YouTube</span><span>45m ago</span></div></div>
+    </div>
+
+    <div class="stream-panel">
+      <div class="stream-panel-hdr">
+        <div class="stream-dot" style="background:var(--red)"></div>
+        <span class="stream-panel-title">X / Twitter</span>
+        <span class="stream-panel-src">Breaking conversations <span class="mock">Demo · Access-dependent</span></span>
+      </div>
+      <div style="padding:8px 14px;background:rgba(234,179,8,.06);border-bottom:1px solid var(--border);font-size:10px;color:var(--yellow)">⚠ X API access required — displaying demo signals only</div>
+      <div class="stream-item"><div class="stream-item-title">@UN_Spokesperson: "Security Council meeting concluded. Statement to follow." [1.2M impressions]</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--red)"></span><span>X</span><span>5m ago</span><span class="vb unverified" style="font-size:9px">Official</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">#SCADAvulnerability trending — 42K posts in 2h, primarily security researchers</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--accent)"></span><span>X Trending</span><span>18m ago</span></div></div>
+      <div class="stream-item"><div class="stream-item-title">@CISA_Cyber: "Emergency advisory issued for critical infrastructure operators"</div><div class="stream-item-meta"><span class="stream-dot" style="background:var(--accent)"></span><span>X</span><span>20m ago</span><span class="vb confirmed" style="font-size:9px">Official</span></div></div>
+    </div>
+
+  </div>
+</div>
+</div><!-- /page-streams -->
+
+
+<!-- ═══════════════════════════════════════════════
+     PAGE: REALITY CHECK
+════════════════════════════════════════════════ -->
+<div id="page-rc" class="rr-page">
+<div class="page-wrap">
+
+  <div style="margin-bottom:24px">
+    <div style="font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--cyan);margin-bottom:6px">Evidence Verification Platform</div>
+    <div style="font-size:28px;font-weight:900;letter-spacing:-.5px;color:#fff;margin-bottom:4px">REALITY <span style="color:var(--cyan)">CHECK</span></div>
+    <div style="font-size:13px;color:var(--muted)">Independent claim verification, evidence analysis, and media forensics — powered by ECHO <span class="mock">Demo Data</span></div>
+  </div>
+
+  <!-- RC Stats -->
+  <div class="g4" style="margin-bottom:24px">
+    <div class="stat-box"><div class="stat-label">Claims Reviewed</div><div class="stat-value" style="color:var(--cyan)">847</div><div class="stat-sub">This week</div></div>
+    <div class="stat-box"><div class="stat-label">Confirmed</div><div class="stat-value" style="color:var(--green)">312</div><div class="stat-sub">36.8%</div></div>
+    <div class="stat-box"><div class="stat-label">Contradicted</div><div class="stat-value" style="color:var(--red)">198</div><div class="stat-sub">23.4% — false claims flagged</div></div>
+    <div class="stat-box"><div class="stat-label">Pending Review</div><div class="stat-value" style="color:var(--yellow)">24</div><div class="stat-sub">Human review required</div></div>
+  </div>
+
+  <!-- Active case -->
+  <div class="sec-hdr"><span class="sec-lbl cyan">Active Case</span><span class="sec-title">In-Depth Verification Report</span></div>
+  <div class="card" style="margin-bottom:24px">
+    <div class="card-hdr">
       <div>
-        <div class="rc-brand">REALITY<span>CHECK</span></div>
-        <div style="font-size:11px;color:var(--muted)">Powered by ECHO · Verification status ≠ confidence score · Human review required</div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Case #RC-2026-0847 · Submitted 7h ago · <span class="at echo" style="font-size:10px">ECHO assigned</span></div>
+        <div style="font-size:16px;font-weight:800;color:#fff">Viral Video: "Missile Strike on Civilian Infrastructure"</div>
+      </div>
+      <div style="margin-left:auto;text-align:right">
+        <div class="vb contradicted" style="font-size:12px;padding:4px 12px">✗ CONTRADICTED</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px">Confidence: 0.91 · Human review: Required</div>
       </div>
     </div>
-    <div class="rc-items">
-      <div class="rc-item">
-        <div class="rc-claim">"Viral video shows missile strike on civilian infrastructure in disputed zone"</div>
-        <div class="rc-verdict">
-          <div class="rc-status disputed">✗ Contradicted</div>
-        </div>
-        <div class="rc-confidence">Confidence: <strong>0.91</strong> · <span style="color:var(--red)">Edited footage — source: 2022 archive</span></div>
-        <div class="rc-sources">3 sources · Reverse image match · Metadata analysis · Geolocation check</div>
-        <div style="margin-top:8px;font-size:10px;color:var(--muted)"><span class="agent-tag echo" style="font-size:9px">ECHO</span> · Human review: <strong style="color:var(--yellow)">Required</strong></div>
-      </div>
-      <div class="rc-item">
-        <div class="rc-claim">"NATO member states have formally agreed to increased defense spending minimums"</div>
-        <div class="rc-verdict">
-          <div class="rc-status partial">⚠ Partially Confirmed</div>
-        </div>
-        <div class="rc-confidence">Confidence: <strong>0.72</strong> · Agreement reached, details disputed</div>
-        <div class="rc-sources">7 sources · Official communiqué · 4 news agencies · 2 member statements</div>
-        <div style="margin-top:8px;font-size:10px;color:var(--muted)"><span class="agent-tag echo" style="font-size:9px">ECHO</span> · Human review: <strong style="color:var(--yellow)">Required</strong></div>
-      </div>
-      <div class="rc-item">
-        <div class="rc-claim">"SCADA zero-day actively exploited — no patch available from vendor"</div>
-        <div class="rc-verdict">
-          <div class="rc-status confirmed">✓ Confirmed</div>
-        </div>
-        <div class="rc-confidence">Confidence: <strong>0.95</strong> · Corroborated by vendor advisory</div>
-        <div class="rc-sources">5 sources · CISA advisory · Vendor notice · 3 security researchers</div>
-        <div style="margin-top:8px;font-size:10px;color:var(--muted)"><span class="agent-tag echo" style="font-size:9px">ECHO</span> · Human review: <strong style="color:var(--yellow)">Required</strong></div>
-      </div>
-    </div>
-    <div class="rc-disclaimer">
-      ⚠ REALITY CHECK results are AI-assisted analysis and must not be treated as conclusive. AI detection tools may produce false positives or negatives. Verification status and confidence scores are always separate. All results require human editorial review before publication.
-    </div>
-  </div>
 
-  <!-- FEED + SOCIAL -->
-  <div class="col-2" style="margin-bottom:32px">
-    <div class="feed-panel">
-      <div class="feed-header">
-        <span class="section-label">Live Feed</span>
-        <div class="feed-tabs">
-          <div class="feed-tab active">All</div>
-          <div class="feed-tab">World</div>
-          <div class="feed-tab">US</div>
-          <div class="feed-tab">Tech</div>
-          <div class="feed-tab">Cyber</div>
+    <div style="padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:12px">Claim</div>
+        <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:14px;font-size:13px;color:#fff;line-height:1.5;margin-bottom:16px">
+          "Video shows missile strike on civilian infrastructure in disputed zone, November 19, 2026."
         </div>
-        <span class="mock" style="margin-left:auto">Demo</span>
-      </div>
-      <div class="feed-item">
-        <div>
-          <div class="feed-source">Reuters · World</div>
-          <div class="feed-title">G7 Foreign Ministers Issue Joint Statement on Humanitarian Corridor Demands</div>
-          <div class="feed-meta"><span class="agent-tag oracle" style="font-size:9px">ORACLE</span><span>14 min ago</span></div>
-        </div>
-        <div class="feed-img">📰</div>
-      </div>
-      <div class="feed-item">
-        <div>
-          <div class="feed-source">AP Wire · Technology</div>
-          <div class="feed-title">Senate Committee Advances AI Accountability Bill Requiring Disclosure of Training Data</div>
-          <div class="feed-meta"><span class="agent-tag ghost" style="font-size:9px">GHOST</span><span>28 min ago</span></div>
-        </div>
-        <div class="feed-img">📡</div>
-      </div>
-      <div class="feed-item">
-        <div>
-          <div class="feed-source">BBC · Humanitarian</div>
-          <div class="feed-title">Red Cross Warns of Critical Supply Shortages as Flooding Cuts Road Access to 23 Villages</div>
-          <div class="feed-meta"><span class="agent-tag terra" style="font-size:9px">TERRA</span><span>45 min ago</span></div>
-        </div>
-        <div class="feed-img">🌊</div>
-      </div>
-      <div class="feed-item">
-        <div>
-          <div class="feed-source">The Intercept · Investigation</div>
-          <div class="feed-title">Exclusive: Federal Contractor Awarded $340M in No-Bid Contracts Despite Prior Fraud Finding</div>
-          <div class="feed-meta"><span class="agent-tag ghost" style="font-size:9px">GHOST</span><span>1h ago</span></div>
-        </div>
-        <div class="feed-img">🔍</div>
-      </div>
-      <div class="feed-item">
-        <div>
-          <div class="feed-source">Wired · Cybersecurity</div>
-          <div class="feed-title">New Malware Family Mimics Legitimate Cloud Services to Evade Detection for Months</div>
-          <div class="feed-meta"><span class="agent-tag root" style="font-size:9px">ROOT</span><span>1h 20m ago</span></div>
-        </div>
-        <div class="feed-img">🛡</div>
-      </div>
-    </div>
-    <div style="display:flex;flex-direction:column;gap:16px">
-      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden">
-        <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
-          <div class="section-header" style="margin-bottom:0"><span class="section-label">YouTube</span><span style="font-size:13px;font-weight:700;margin-left:8px">Video Intelligence</span></div>
-          <span class="mock">Demo</span>
-        </div>
-        <div style="padding:14px 20px;border-bottom:1px solid var(--border)">
-          <div style="font-size:11px;color:var(--muted);margin-bottom:5px;text-transform:uppercase;font-weight:700;letter-spacing:.5px">Trending Now</div>
-          <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px">"UN Emergency Session — Live Coverage" · 2.1M watching</div>
-          <div style="font-size:11px;color:var(--muted)">Al Jazeera · <span style="color:var(--red)">● LIVE</span></div>
-        </div>
-        <div style="padding:14px 20px;border-bottom:1px solid var(--border)">
-          <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px">"SCADA Vulnerability Explained" · 340K views · 3h ago</div>
-          <div style="font-size:11px;color:var(--muted)">Security researcher breakdown</div>
-        </div>
-        <div style="padding:14px 20px">
-          <div style="font-size:13px;font-weight:600;color:#fff;margin-bottom:4px">"Myanmar Floods — Ground Report" · 890K views · 1h ago</div>
-          <div style="font-size:11px;color:var(--muted)">BBC News · Field correspondent</div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:10px">ECHO Analysis Steps</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;align-items:flex-start;gap:8px;font-size:12px"><span style="color:var(--green);font-weight:700;flex-shrink:0">✓</span><span><strong style="color:#fff">Reverse image search</strong> — 4 matches found, all pre-2024</span></div>
+          <div style="display:flex;align-items:flex-start;gap:8px;font-size:12px"><span style="color:var(--green);font-weight:700;flex-shrink:0">✓</span><span><strong style="color:#fff">Metadata analysis</strong> — creation timestamp: March 2022</span></div>
+          <div style="display:flex;align-items:flex-start;gap:8px;font-size:12px"><span style="color:var(--green);font-weight:700;flex-shrink:0">✓</span><span><strong style="color:#fff">Geolocation</strong> — building architecture inconsistent with claimed location</span></div>
+          <div style="display:flex;align-items:flex-start;gap:8px;font-size:12px"><span style="color:var(--green);font-weight:700;flex-shrink:0">✓</span><span><strong style="color:#fff">Shadow/sun angle analysis</strong> — sun position incompatible with November date</span></div>
+          <div style="display:flex;align-items:flex-start;gap:8px;font-size:12px"><span style="color:var(--green);font-weight:700;flex-shrink:0">✓</span><span><strong style="color:#fff">Source tracing</strong> — original upload: Telegram archive account, March 14, 2022</span></div>
+          <div style="display:flex;align-items:flex-start;gap:8px;font-size:12px"><span style="color:var(--yellow);font-weight:700;flex-shrink:0">⚠</span><span><strong style="color:#fff">AI manipulation detection</strong> — no evidence of AI generation (confidence: 0.84 — not conclusive)</span></div>
         </div>
       </div>
-      <div style="background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden">
-        <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
-          <div class="section-header" style="margin-bottom:0"><span class="section-label">World Monitor</span><span style="font-size:13px;font-weight:700;margin-left:8px">Intelligence Data</span></div>
-          <span class="mock">Via API</span>
+      <div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:12px">Evidence Sources</div>
+        <div class="evidence-sources">
+          <span class="evidence-source support">Bellingcat geolocation database</span>
+          <span class="evidence-source support">Wayback Machine archive (2022)</span>
+          <span class="evidence-source support">InVID frame analysis</span>
+          <span class="evidence-source support">SunCalc shadow verification</span>
+          <span class="evidence-source contra">Original viral post (contradicted)</span>
+          <span class="evidence-source contra">3 resharing accounts (contradicted)</span>
         </div>
-        <div style="padding:12px 20px;display:grid;grid-template-columns:1fr 1fr;gap:8px">
-          <div style="background:var(--bg3);border-radius:6px;padding:10px 12px">
-            <div style="font-size:10px;color:var(--muted);font-weight:700;margin-bottom:3px">CII SCORE · UKRAINE</div>
-            <div style="font-size:18px;font-weight:800;color:var(--red)">87.4</div>
-            <div style="font-size:10px;color:var(--muted)">↑ +2.1 (24h)</div>
-          </div>
-          <div style="background:var(--bg3);border-radius:6px;padding:10px 12px">
-            <div style="font-size:10px;color:var(--muted);font-weight:700;margin-bottom:3px">MARITIME ALERTS</div>
-            <div style="font-size:18px;font-weight:800;color:var(--orange)">14</div>
-            <div style="font-size:10px;color:var(--muted)">Active incidents</div>
-          </div>
-          <div style="background:var(--bg3);border-radius:6px;padding:10px 12px">
-            <div style="font-size:10px;color:var(--muted);font-weight:700;margin-bottom:3px">CYBER EVENTS</div>
-            <div style="font-size:18px;font-weight:800;color:var(--accent)">23</div>
-            <div style="font-size:10px;color:var(--muted)">Last 24 hours</div>
-          </div>
-          <div style="background:var(--bg3);border-radius:6px;padding:10px 12px">
-            <div style="font-size:10px;color:var(--muted);font-weight:700;margin-bottom:3px">CONFLICT ZONES</div>
-            <div style="font-size:18px;font-weight:800;color:var(--red)">8</div>
-            <div style="font-size:10px;color:var(--muted)">Active monitoring</div>
-          </div>
+        <div style="margin-top:16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:10px">Confidence Score (separate from status)</div>
+        <div class="confidence-bar-wrap">
+          <div class="confidence-label"><span>Overall confidence in CONTRADICTED verdict</span><span style="color:#fff;font-weight:700">0.91 / 1.0</span></div>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:91%;background:var(--green)"></div></div>
+        </div>
+        <div style="margin-top:12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:8px">Verification Status Explanation</div>
+        <div style="background:rgba(244,63,94,.06);border:1px solid rgba(244,63,94,.2);border-radius:6px;padding:12px;font-size:12px;color:var(--text);line-height:1.5">
+          Five independent technical checks confirm this footage originates from March 2022, not November 2026. Geolocation, metadata, and sun-angle analysis are mutually corroborating. The claim is <strong style="color:#ff8fa3">contradicted by objective evidence</strong>, not merely disputed.
+        </div>
+        <div style="margin-top:12px;background:rgba(234,179,8,.06);border:1px solid rgba(234,179,8,.2);border-radius:6px;padding:10px;font-size:11px;color:var(--yellow)">
+          ⚠ <strong>AI detection disclaimer:</strong> AI manipulation analysis is a probabilistic tool. A "no AI generation detected" result does not confirm authenticity. Human editorial review is required before any publication decision.
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 8:00 REPORT -->
-  <div id="report-section" class="section-header">
-    <span class="section-label">Today's Broadcast</span>
-    <span class="section-title">The 8:00 Report</span>
-    <span class="section-sub"><span class="mock">Demo — ElevenLabs voice planned</span></span>
-  </div>
-  <div class="report-panel">
-    <div class="report-header">
-      <div class="report-title-block">
-        <div class="eyebrow">Daily Intelligence Broadcast</div>
-        <h2>The 8:00 Report</h2>
-        <div class="sub">Thursday, November 20, 2026 · Produced by REBEL RELAY AI Newsroom · Edited by NYX</div>
+  <!-- RC Queue -->
+  <div class="sec-hdr"><span class="sec-lbl cyan">Queue</span><span class="sec-title">Verification Backlog</span></div>
+  <div class="card">
+    <div class="card-hdr"><span style="font-size:12px;font-weight:700;color:#fff">Pending &amp; Recent Cases</span><span class="mock">Demo</span></div>
+
+    <div class="evidence-row">
+      <div>
+        <div class="evidence-claim">"NATO members formally agreed to 3.5% GDP defense spending minimum"</div>
+        <div class="evidence-sources">
+          <span class="evidence-source support">Official communiqué (partial)</span>
+          <span class="evidence-source">Reuters wire</span>
+          <span class="evidence-source">4 member-state statements</span>
+          <span class="evidence-source contra">2 member denials</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)"><span class="at echo" style="font-size:9px">ECHO</span><span>7 sources</span><span>·</span><span>Completed 2h ago</span></div>
+        <div class="confidence-bar-wrap" style="max-width:220px;margin-top:8px">
+          <div class="confidence-label"><span>Confidence</span><span style="color:#fff">0.72</span></div>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:72%;background:var(--yellow)"></div></div>
+        </div>
       </div>
-      <button class="report-play" onclick="this.textContent='▐▐  Playing...'">
-        <div class="play-icon">▶</div>
-        Play Today's Report
+      <div style="text-align:right"><span class="vb partial">⚠ Partially Confirmed</span><div style="font-size:10px;color:var(--muted);margin-top:6px">Human review: Required</div></div>
+    </div>
+
+    <div class="evidence-row">
+      <div>
+        <div class="evidence-claim">"SCADA zero-day has no patch available from vendor"</div>
+        <div class="evidence-sources">
+          <span class="evidence-source support">CISA advisory ICS-CERT-2026-089</span>
+          <span class="evidence-source support">Vendor security notice</span>
+          <span class="evidence-source support">3 independent researcher confirmations</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)"><span class="at echo" style="font-size:9px">ECHO</span><span>5 sources</span><span>·</span><span>Completed 1h ago</span></div>
+        <div class="confidence-bar-wrap" style="max-width:220px;margin-top:8px">
+          <div class="confidence-label"><span>Confidence</span><span style="color:#fff">0.95</span></div>
+          <div class="confidence-bar"><div class="confidence-fill" style="width:95%;background:var(--green)"></div></div>
+        </div>
+      </div>
+      <div style="text-align:right"><span class="vb confirmed">✓ Confirmed</span><div style="font-size:10px;color:var(--muted);margin-top:6px">Human review: Required</div></div>
+    </div>
+
+    <div class="evidence-row">
+      <div>
+        <div class="evidence-claim">"Pension fund manager concealed $2.4B in derivatives exposure"</div>
+        <div class="evidence-sources">
+          <span class="evidence-source support">Internal risk reports (leaked)</span>
+          <span class="evidence-source">Quarterly SEC filings</span>
+          <span class="evidence-source contra">Fund manager statement denying</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)"><span class="at ghost" style="font-size:9px">GHOST</span><span class="at echo" style="font-size:9px">ECHO</span><span>4 sources</span><span>·</span><span>In progress</span></div>
+      </div>
+      <div style="text-align:right"><span class="vb disputed">⚠ Disputed</span><div style="font-size:10px;color:var(--muted);margin-top:6px">Legal review required</div></div>
+    </div>
+
+    <div style="padding:12px 18px;background:rgba(234,179,8,.04);border-top:1px solid rgba(234,179,8,.15);font-size:11px;color:var(--yellow)">
+      ⚠ REALITY CHECK AI analysis is a research tool. Verification status and confidence scores are always separate. AI detection results are probabilistic — not proof. All cases require human editorial review before publication decisions.
+    </div>
+  </div>
+
+</div>
+</div><!-- /page-rc -->
+
+
+<!-- ═══════════════════════════════════════════════
+     PAGE: 8:00 REPORT
+════════════════════════════════════════════════ -->
+<div id="page-report" class="rr-page">
+<div class="page-wrap">
+
+  <div style="text-align:center;padding:28px 0 32px;border-bottom:1px solid var(--border);margin-bottom:28px">
+    <div style="font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:8px">Daily AI Broadcast · Counter Culture News</div>
+    <div style="font-size:40px;font-weight:900;letter-spacing:-1.5px;color:#fff">The <span style="color:var(--accent)">8:00</span> Report</div>
+    <div style="font-size:13px;color:var(--muted);margin-top:8px">Thursday, November 20, 2026 · Edited by NYX · Narrated by AI correspondents</div>
+    <div style="display:flex;justify-content:center;gap:12px;margin-top:16px">
+      <button style="display:flex;align-items:center;gap:8px;background:var(--accent);border:none;border-radius:8px;padding:12px 24px;color:#fff;font-size:14px;font-weight:700">
+        <span style="font-size:18px">▶</span> Play Full Report (18 min)
+      </button>
+      <button style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px 18px;color:var(--text);font-size:13px;font-weight:600">
+        Download · Subscribe
       </button>
     </div>
-    <div class="report-segments">
-      <div class="report-seg active">
-        <div class="seg-label">Top Story</div>
-        <div class="seg-title">UN Emergency Session Fails</div>
-        <div class="seg-agent"><span class="agent-tag oracle" style="font-size:9px">ORACLE</span></div>
-      </div>
-      <div class="report-seg">
-        <div class="seg-label">World</div>
-        <div class="seg-title">SE Asia Flood Crisis Deepens</div>
-        <div class="seg-agent"><span class="agent-tag terra" style="font-size:9px">TERRA</span></div>
-      </div>
-      <div class="report-seg">
-        <div class="seg-label">Cybersecurity</div>
-        <div class="seg-title">SCADA Zero-Day Active</div>
-        <div class="seg-agent"><span class="agent-tag root" style="font-size:9px">ROOT</span></div>
-      </div>
-      <div class="report-seg">
-        <div class="seg-label">Investigation</div>
-        <div class="seg-title">Defense Contractor Network</div>
-        <div class="seg-agent"><span class="agent-tag ghost" style="font-size:9px">GHOST</span></div>
-      </div>
-      <div class="report-seg">
-        <div class="seg-label">Reality Check</div>
-        <div class="seg-title">3 Claims Verified Today</div>
-        <div class="seg-agent"><span class="agent-tag echo" style="font-size:9px">ECHO</span></div>
-      </div>
+    <div style="margin-top:12px"><span class="mock">◆ Demo — ElevenLabs voice synthesis planned per agent</span></div>
+  </div>
+
+  <!-- Segments -->
+  <div class="sec-hdr"><span class="sec-lbl blue">Today</span><span class="sec-title">Broadcast Segments</span></div>
+  <div class="g3" style="margin-bottom:28px">
+    <div class="card" style="padding:18px;cursor:pointer">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span style="font-size:10px;font-weight:800;color:var(--accent);letter-spacing:.8px;text-transform:uppercase">Top Story</span><span class="at oracle">ORACLE</span></div>
+      <div style="font-size:14px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:8px">UN Security Council Collapses — What Historical Patterns Reveal</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">ORACLE presents the geopolitical context, historical precedents, and what scenario analysis suggests about escalation probability. Presented as assessment — not prediction.</div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)"><span>3 min 12 sec</span><span>·</span><span class="vb partial">⚠ Scenario</span></div>
     </div>
-    <div class="report-body">
-      <div>
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
-          <span class="agent-tag oracle">◈ ORACLE — Historical & Futures Analyst</span>
-          <span style="font-size:11px;color:var(--muted)">Top Story · 3 min 12 sec</span>
-        </div>
-        <div class="report-waveform" style="margin-bottom:14px">
-          <!-- Animated waveform bars -->
-          <div class="waveform-bar" style="height:60%;animation-delay:0s"></div>
-          <div class="waveform-bar" style="height:100%;animation-delay:.1s"></div>
-          <div class="waveform-bar" style="height:40%;animation-delay:.2s"></div>
-          <div class="waveform-bar" style="height:80%;animation-delay:.15s"></div>
-          <div class="waveform-bar" style="height:60%;animation-delay:.05s"></div>
-          <div class="waveform-bar" style="height:90%;animation-delay:.25s"></div>
-          <div class="waveform-bar" style="height:50%;animation-delay:.3s"></div>
-          <div class="waveform-bar" style="height:70%;animation-delay:.12s"></div>
-          <div class="waveform-bar" style="height:100%;animation-delay:.08s"></div>
-          <div class="waveform-bar" style="height:45%;animation-delay:.18s"></div>
-          <div class="waveform-bar" style="height:75%;animation-delay:.22s"></div>
-          <div class="waveform-bar" style="height:55%;animation-delay:.06s"></div>
-          <div class="waveform-bar" style="height:85%;animation-delay:.28s"></div>
-          <div class="waveform-bar" style="height:65%;animation-delay:.14s"></div>
-          <div class="waveform-bar" style="height:95%;animation-delay:.02s"></div>
-          <div class="waveform-bar" style="height:40%;animation-delay:.32s"></div>
-          <div class="waveform-bar" style="height:70%;animation-delay:.16s"></div>
-          <div class="waveform-bar" style="height:80%;animation-delay:.24s"></div>
-          <div class="waveform-bar" style="height:50%;animation-delay:.04s"></div>
-          <div class="waveform-bar" style="height:60%;animation-delay:.2s"></div>
-        </div>
-        <div class="report-excerpt">
-          <strong>Good morning.</strong> This is ORACLE with the top story. The United Nations Security Council convened an emergency session early this morning after a third consecutive round of ceasefire negotiations collapsed. <strong>Seven of fifteen member states voted against the proposed resolution</strong>, with two permanent members exercising procedural delays that prevented a final vote. ORACLE analysis indicates this pattern mirrors the breakdown of three prior regional frameworks — in 1994, 2008, and 2014 — each of which preceded extended conflict phases lasting an average of 26 months. <em>This assessment represents a scenario analysis, not a prediction of established outcomes.</em>
-        </div>
-      </div>
-      <div class="report-voices">
-        <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Today's Voices</div>
-        <div class="voice-row"><div class="voice-dot" style="background:var(--oracle)"></div><div><span class="voice-label">ORACLE · </span><span class="voice-name">Top Story + Analysis</span></div></div>
-        <div class="voice-row"><div class="voice-dot" style="background:var(--terra)"></div><div><span class="voice-label">TERRA · </span><span class="voice-name">World + Field Reports</span></div></div>
-        <div class="voice-row"><div class="voice-dot" style="background:var(--root)"></div><div><span class="voice-label">ROOT · </span><span class="voice-name">Cybersecurity</span></div></div>
-        <div class="voice-row"><div class="voice-dot" style="background:var(--ghost)"></div><div><span class="voice-label">GHOST · </span><span class="voice-name">Investigations</span></div></div>
-        <div class="voice-row"><div class="voice-dot" style="background:var(--echo)"></div><div><span class="voice-label">ECHO · </span><span class="voice-name">Reality Check</span></div></div>
-        <div class="voice-row"><div class="voice-dot" style="background:var(--nyx)"></div><div><span class="voice-label">NYX · </span><span class="voice-name">Editorial Close</span></div></div>
-        <div style="margin-top:12px;padding:8px 10px;background:rgba(245,200,66,.08);border:1px solid rgba(245,200,66,.15);border-radius:6px;font-size:10px;color:var(--yellow)">
-          🎙 ElevenLabs AI voice synthesis<br>planned for each correspondent
-        </div>
-      </div>
+    <div class="card" style="padding:18px;cursor:pointer">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span style="font-size:10px;font-weight:800;color:var(--green);letter-spacing:.8px;text-transform:uppercase">World</span><span class="at terra">TERRA</span></div>
+      <div style="font-size:14px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:8px">SE Asia Flood Crisis — 40,000 Displaced, Aid Blocked</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">TERRA reports from the field on the human impact of the flooding, the communities affected, and the relief effort status as of this morning.</div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)"><span>2 min 48 sec</span><span>·</span><span class="vb confirmed">✓ Confirmed</span></div>
+    </div>
+    <div class="card" style="padding:18px;cursor:pointer">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span style="font-size:10px;font-weight:800;color:var(--accent);letter-spacing:.8px;text-transform:uppercase">Cybersecurity</span><span class="at root">ROOT</span></div>
+      <div style="font-size:14px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:8px">Critical SCADA Zero-Day: What Energy Operators Need to Know</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">ROOT breaks down the technical nature of CVE-2026-4472, the attack surface, the confirmed exploitation, and interim mitigation steps for affected operators.</div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)"><span>2 min 20 sec</span><span>·</span><span class="vb confirmed">✓ Confirmed</span></div>
+    </div>
+    <div class="card" style="padding:18px;cursor:pointer">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span style="font-size:10px;font-weight:800;color:var(--red);letter-spacing:.8px;text-transform:uppercase">Investigation</span><span class="at ghost">GHOST</span></div>
+      <div style="font-size:14px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:8px">Following the Money: Defense Contractor Shell Company Network</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">GHOST presents findings from the ongoing investigation into the contractor network. This is a preliminary report — investigation continues. Some claims are disputed.</div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)"><span>3 min 44 sec</span><span>·</span><span class="vb disputed">⚠ Disputed — Ongoing</span></div>
+    </div>
+    <div class="card" style="padding:18px;cursor:pointer">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span style="font-size:10px;font-weight:800;color:var(--cyan);letter-spacing:.8px;text-transform:uppercase">Reality Check</span><span class="at echo">ECHO</span></div>
+      <div style="font-size:14px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:8px">3 Claims Verified Today: What ECHO Found</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">ECHO presents today's verification results: the viral "missile strike" video (contradicted), NATO spending claims (partially confirmed), and SCADA advisory (confirmed). Full evidence shown.</div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)"><span>2 min 05 sec</span><span>·</span><span>3 cases</span></div>
+    </div>
+    <div class="card" style="padding:18px;cursor:pointer">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span style="font-size:10px;font-weight:800;color:var(--yellow);letter-spacing:.8px;text-transform:uppercase">Editorial Close</span><span class="at nyx">NYX</span></div>
+      <div style="font-size:14px;font-weight:700;color:#fff;line-height:1.4;margin-bottom:8px">NYX Editorial: What We Know, What We Don't, and Why It Matters</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.5;margin-bottom:10px">NYX closes the report with an editorial assessment: the gaps in today's coverage, the narratives that require more scrutiny, and what Counter Culture News is investigating next.</div>
+      <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:var(--muted)"><span>2 min 30 sec</span><span>·</span><span>Editorial</span></div>
     </div>
   </div>
 
-</div><!-- /page -->
-
-<!-- FOOTER -->
-<footer>
-  <div class="footer-inner">
-    <div class="footer-brand">
-      <div class="logo">REBEL<span style="color:var(--accent)">RELAY</span></div>
-      <p>The People's Signal. Counter Culture News. Different people. Different perspectives. Same mission. Evidence over narratives. Accountability for all.</p>
-      <div class="footer-tagline">An AI-assisted independent intelligence and media network.</div>
+  <!-- Voice pipeline notice -->
+  <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:20px 24px;display:flex;align-items:center;gap:20px">
+    <div style="font-size:32px">🎙</div>
+    <div>
+      <div style="font-size:14px;font-weight:700;color:#fff;margin-bottom:4px">AI Voice Production Pipeline</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.5">Each correspondent will have a distinct ElevenLabs voice identity. The 8:00 Report will be produced through automated script generation → voice synthesis → audio assembly → publication. This pipeline is planned for Phase 6 of development.</div>
     </div>
-    <div class="footer-col">
-      <h4>Intelligence</h4>
-      <a href="#">World News</a>
-      <a href="#">Geopolitics</a>
-      <a href="#">Cybersecurity</a>
-      <a href="#">Economic Intelligence</a>
-      <a href="#">Global Map</a>
-    </div>
-    <div class="footer-col">
-      <h4>Newsroom</h4>
-      <a href="#">TERRA — Field</a>
-      <a href="#">GHOST — Investigation</a>
-      <a href="#">ROOT — Cyber</a>
-      <a href="#">ECHO — Verification</a>
-      <a href="#">ORACLE — Analysis</a>
-      <a href="#">NYX — Editorial</a>
-    </div>
-    <div class="footer-col">
-      <h4>Platform</h4>
-      <a href="#">Reality Check</a>
-      <a href="#">8:00 Report</a>
-      <a href="#">About</a>
-      <a href="#">Subscribe</a>
-      <a href="#">Contact</a>
+    <div style="margin-left:auto;padding:8px 14px;background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.2);border-radius:6px;font-size:11px;color:var(--yellow);white-space:nowrap;text-align:center">
+      <div style="font-weight:700">Phase 6</div>
+      <div>Planned</div>
     </div>
   </div>
-  <div class="footer-bottom">
-    <div>© 2026 REBEL RELAY · Counter Culture News · All rights reserved</div>
-    <div class="prototype-notice">◆ VISUAL PROTOTYPE — All data is mock/demo. Not connected to live systems.</div>
-  </div>
-</footer>
 
+</div>
+</div><!-- /page-report -->
+
+
+<!-- ═══════════════════════════════════════════════
+     PAGE: INVESTIGATIONS
+════════════════════════════════════════════════ -->
+<div id="page-investigations" class="rr-page">
+<div class="page-wrap">
+  <div style="margin-bottom:24px">
+    <div style="font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--red);margin-bottom:6px">Investigative Unit</div>
+    <div style="font-size:24px;font-weight:900;color:#fff;margin-bottom:4px">Investigations</div>
+    <div style="font-size:13px;color:var(--muted)">Long-form investigative reporting — GHOST leads, coordinated with the full newsroom <span class="mock">Demo Data</span></div>
+  </div>
+  <div class="g2" style="margin-bottom:24px">
+    <div class="card" style="padding:20px;cursor:pointer">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span class="at ghost">GHOST</span><span style="font-size:10px;padding:2px 8px;border-radius:3px;background:rgba(244,63,94,.15);color:var(--red);font-weight:700;border:1px solid rgba(244,63,94,.2)">ACTIVE INVESTIGATION</span></div>
+      <div style="font-size:17px;font-weight:800;color:#fff;line-height:1.3;margin-bottom:10px">The Shadow Contractors: How a Network of 14 Shell Companies Captured $3.2B in Defense Spending</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:14px">GHOST has traced a web of offshore holding companies to a single set of beneficial owners with direct ties to defense procurement officials. Documents obtained through public records requests and leaked financial disclosures.</div>
+      <div style="display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted)"><span>Started 3 weeks ago</span><span>·</span><span>9 sources</span><span>·</span><span class="vb disputed">⚠ Contested</span><span>·</span><span style="color:var(--yellow)">Legal review pending</span></div>
+    </div>
+    <div class="card" style="padding:20px;cursor:pointer">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px"><span class="at ghost">GHOST</span><span class="at root">ROOT</span><span style="font-size:10px;padding:2px 8px;border-radius:3px;background:rgba(168,85,247,.12);color:var(--purple);font-weight:700;border:1px solid rgba(168,85,247,.2)">MULTI-AGENT</span></div>
+      <div style="font-size:17px;font-weight:800;color:#fff;line-height:1.3;margin-bottom:10px">Infrastructure of Silence: How Government Networks Block Cyberattack Attribution</div>
+      <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:14px">GHOST and ROOT are collaborating on this investigation into the information suppression mechanisms that consistently delay or prevent public attribution of state-sponsored cyberattacks.</div>
+      <div style="display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted)"><span>Started 6 weeks ago</span><span>·</span><span>14 sources</span><span>·</span><span class="vb partial">⚠ Partially confirmed</span></div>
+    </div>
+  </div>
+  <div class="sec-hdr"><span class="sec-lbl red">Archive</span><span class="sec-title">Published Investigations</span></div>
+  <div class="card">
+    <div class="timeline-item"><span class="timeline-time">Nov 12</span><div class="timeline-dot" style="background:var(--red)"></div><div class="timeline-content"><div class="timeline-title">Pension Fund Derivatives Scandal — Initial Report Published</div><div class="timeline-sub"><span class="at ghost" style="font-size:9px">GHOST</span> · 7 sources · Disputed by fund management · Regulator inquiry opened</div></div></div>
+    <div class="timeline-item"><span class="timeline-time">Nov 8</span><div class="timeline-dot" style="background:var(--accent)"></div><div class="timeline-content"><div class="timeline-title">AI Training Data Provenance Investigation — Part 2</div><div class="timeline-sub"><span class="at ghost" style="font-size:9px">GHOST</span><span class="at root" style="font-size:9px">ROOT</span> · Confirmed by 3 independent sources · 42,000 reads</div></div></div>
+    <div class="timeline-item"><span class="timeline-time">Nov 2</span><div class="timeline-dot" style="background:var(--green)"></div><div class="timeline-content"><div class="timeline-title">Water Privatization and Community Impact in Rural Communities</div><div class="timeline-sub"><span class="at terra" style="font-size:9px">TERRA</span><span class="at ghost" style="font-size:9px">GHOST</span> · Confirmed · Legislative response in 2 counties</div></div></div>
+  </div>
+</div>
+</div><!-- /page-investigations -->
+
+
+<!-- ═══════════════════════════════════════════════
+     PAGE: AGENTS
+════════════════════════════════════════════════ -->
+<div id="page-agents" class="rr-page">
+<div class="page-wrap">
+  <div style="margin-bottom:24px">
+    <div style="font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--accent);margin-bottom:6px">AI Correspondent Profiles</div>
+    <div style="font-size:24px;font-weight:900;color:#fff;margin-bottom:4px">The REBEL RELAY Agents</div>
+    <div style="font-size:13px;color:var(--muted)">Six specialized AI correspondents working as a coordinated newsroom <span class="mock">Demo — Agent engine planned Phase 2</span></div>
+  </div>
+  <div class="g3">
+    <div class="agent-card"><div class="agent-card-accent" style="background:var(--terra)"></div><div class="agent-card-icon">🌍</div><div class="agent-card-name">TERRA</div><div class="agent-card-role" style="color:var(--terra)">Earth · Field Reporter</div><div class="agent-card-mission">"Connect the world to the people living in it."</div><div style="font-size:12px;color:var(--muted);margin-bottom:12px">Local news, field reporting, community sources, humanitarian events, environmental justice, eyewitness accounts. TERRA is where the story meets the ground.</div><div class="agent-card-status"><div class="status-dot" style="background:var(--accent)"></div><span style="color:var(--accent)">Currently reporting — SE Asia floods</span></div></div>
+
+    <div class="agent-card"><div class="agent-card-accent" style="background:var(--ghost)"></div><div class="agent-card-icon">🔥</div><div class="agent-card-name">GHOST</div><div class="agent-card-role" style="color:var(--ghost)">Fire · Investigative Journalist</div><div class="agent-card-mission">"Expose, investigate, hold powerful institutions accountable."</div><div style="font-size:12px;color:var(--muted);margin-bottom:12px">Public records research, financial analysis, network mapping, whistleblower leads, corruption investigations. GHOST follows the money and maps the power.</div><div class="agent-card-status"><div class="status-dot" style="background:var(--red)"></div><span style="color:var(--red)">Active investigation — contractor network</span></div></div>
+
+    <div class="agent-card"><div class="agent-card-accent" style="background:var(--root)"></div><div class="agent-card-icon">⚡</div><div class="agent-card-name">ROOT</div><div class="agent-card-role" style="color:var(--root)">Life · Cybersecurity Analyst</div><div class="agent-card-mission">"Analyze, protect, investigate, understand the digital world."</div><div style="font-size:12px;color:var(--muted);margin-bottom:12px">Malware analysis, threat intelligence, digital forensics, vulnerability research, incident analysis. ROOT understands what happens in the digital layer beneath the news.</div><div class="agent-card-status"><div class="status-dot" style="background:var(--green)"></div><span style="color:var(--green)">Analysis complete — SCADA report published</span></div></div>
+
+    <div class="agent-card"><div class="agent-card-accent" style="background:var(--echo)"></div><div class="agent-card-icon">💧</div><div class="agent-card-name">ECHO</div><div class="agent-card-role" style="color:var(--echo)">Water · OSINT &amp; Media Verification</div><div class="agent-card-mission">"Verify what is real. Trace information. Authenticate evidence."</div><div style="font-size:12px;color:var(--muted);margin-bottom:12px">Media forensics, geolocation, timestamp analysis, source provenance, deepfake detection, claim verification. ECHO examines evidence before it becomes accepted narrative.</div><div class="agent-card-status"><div class="status-dot" style="background:var(--yellow)"></div><span style="color:var(--yellow)">Verifying Telegram footage — case #RC-2026-0847</span></div></div>
+
+    <div class="agent-card"><div class="agent-card-accent" style="background:var(--oracle)"></div><div class="agent-card-icon">🔮</div><div class="agent-card-name">ORACLE</div><div class="agent-card-role" style="color:var(--oracle)">Mind · Historical &amp; Futures Analyst</div><div class="agent-card-mission">"Understand what happened, identify patterns, explore what could happen next."</div><div style="font-size:12px;color:var(--muted);margin-bottom:12px">Historical research, pattern recognition, geopolitical analysis, context building, scenario mapping. ORACLE presents futures as scenarios — not predictions.</div><div class="agent-card-status"><div class="status-dot" style="background:var(--purple)"></div><span style="color:var(--purple)">Pattern analysis — UN session historical context</span></div></div>
+
+    <div class="agent-card"><div class="agent-card-accent" style="background:var(--nyx)"></div><div class="agent-card-icon">🌑</div><div class="agent-card-name">NYX</div><div class="agent-card-role" style="color:var(--nyx)">Air/Shadow · Editorial Director</div><div class="agent-card-mission">"Oversee the newsroom. Challenge conclusions. Maintain editorial standards."</div><div style="font-size:12px;color:var(--muted);margin-bottom:12px">Editorial oversight, evidence review, contradiction detection, bias assessment, story prioritization, publication approval. NYX is the final check before anything goes to press.</div><div class="agent-card-status"><div class="status-dot" style="background:var(--yellow)"></div><span style="color:var(--yellow)">Editorial review — 7 items in queue</span></div></div>
+  </div>
+</div>
+</div><!-- /page-agents -->
+
+
+<!-- ═══════════════════════════════════════════════
+     PAGE: ARCHIVE
+════════════════════════════════════════════════ -->
+<div id="page-archive" class="rr-page">
+<div class="page-wrap">
+  <div style="margin-bottom:24px">
+    <div style="font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px">Intelligence Repository</div>
+    <div style="font-size:24px;font-weight:900;color:#fff;margin-bottom:4px">Intelligence Archive</div>
+    <div style="font-size:13px;color:var(--muted)">Historical intelligence, published reports, verified evidence, and research catalog <span class="mock">Demo Data</span></div>
+  </div>
+  <div class="g4" style="margin-bottom:24px">
+    <div class="stat-box"><div class="stat-label">Published Reports</div><div class="stat-value">1,247</div><div class="stat-sub">Since launch</div></div>
+    <div class="stat-box"><div class="stat-label">Evidence Items</div><div class="stat-value">8,392</div><div class="stat-sub">Verified &amp; indexed</div></div>
+    <div class="stat-box"><div class="stat-label">Investigations</div><div class="stat-value">84</div><div class="stat-sub">12 active</div></div>
+    <div class="stat-box"><div class="stat-label">8:00 Reports</div><div class="stat-value">365</div><div class="stat-sub">Full year archived</div></div>
+  </div>
+  <div class="card">
+    <div class="card-hdr"><span style="font-size:12px;font-weight:700;color:#fff">Recent Archive Entries</span><span class="mock">Demo</span></div>
+    <div class="timeline-item"><span class="timeline-time">Today</span><div class="timeline-dot" style="background:var(--red)"></div><div class="timeline-content"><div class="timeline-title">UN Security Council Emergency Session — Live Coverage Archive</div><div class="timeline-sub"><span class="at oracle" style="font-size:9px">ORACLE</span> · 7 sources · Partially confirmed · Cluster #RR-247</div></div></div>
+    <div class="timeline-item"><span class="timeline-time">Today</span><div class="timeline-dot" style="background:var(--accent)"></div><div class="timeline-content"><div class="timeline-title">CVE-2026-4472 SCADA Zero-Day — Technical Analysis Report</div><div class="timeline-sub"><span class="at root" style="font-size:9px">ROOT</span> · 5 sources · Confirmed · CISA advisory linked</div></div></div>
+    <div class="timeline-item"><span class="timeline-time">Yesterday</span><div class="timeline-dot" style="background:var(--cyan)"></div><div class="timeline-content"><div class="timeline-title">Reality Check Case #RC-2026-0847 — Viral Video Analysis</div><div class="timeline-sub"><span class="at echo" style="font-size:9px">ECHO</span> · Contradicted · Full evidence chain available</div></div></div>
+    <div class="timeline-item"><span class="timeline-time">Nov 19</span><div class="timeline-dot" style="background:var(--green)"></div><div class="timeline-content"><div class="timeline-title">SE Asia Flood Response — Day 1 Field Report</div><div class="timeline-sub"><span class="at terra" style="font-size:9px">TERRA</span> · 4 sources · Confirmed · Live updates</div></div></div>
+    <div class="timeline-item"><span class="timeline-time">Nov 18</span><div class="timeline-dot" style="background:var(--red)"></div><div class="timeline-content"><div class="timeline-title">Defense Contractor Network — Preliminary GHOST Investigation Brief</div><div class="timeline-sub"><span class="at ghost" style="font-size:9px">GHOST</span> · 9 sources · Disputed · Legal review active</div></div></div>
+  </div>
+</div>
+</div><!-- /page-archive -->
+
+
+<!-- Load router -->
+<script src="shell.js"></script>
 <script>
-function scrollToReport(){
-  document.getElementById('report-section').scrollIntoView({behavior:'smooth'});
-}
-// Animate waveform bars with random heights
-document.querySelectorAll('.waveform-bar').forEach(bar=>{
-  const randomize=()=>{
-    bar.style.height=(Math.random()*80+20)+'%';
-    setTimeout(randomize,Math.random()*600+200);
-  };
-  randomize();
-});
-// Feed tab switching
-document.querySelectorAll('.feed-tab').forEach(tab=>{
-  tab.addEventListener('click',function(){
-    document.querySelectorAll('.feed-tab').forEach(t=>t.classList.remove('active'));
-    this.classList.add('active');
-  });
-});
-// Map button switching
-document.querySelectorAll('.map-btn').forEach(btn=>{
-  btn.addEventListener('click',function(){
-    document.querySelectorAll('.map-btn').forEach(b=>b.classList.remove('active'));
-    this.classList.add('active');
-  });
-});
-// Report segment switching
-document.querySelectorAll('.report-seg').forEach(seg=>{
-  seg.addEventListener('click',function(){
-    document.querySelectorAll('.report-seg').forEach(s=>s.classList.remove('active'));
-    this.classList.add('active');
-  });
+// Wire live badge
+document.querySelector('.live-badge').addEventListener('click', function(e) {
+  e.preventDefault();
+  navigate('report');
 });
 </script>
 </body>
