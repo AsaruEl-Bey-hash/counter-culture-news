@@ -569,6 +569,311 @@ async function main() {
     console.log(`✓ Source: ${source.name} [${source.status}]`);
   }
 
+  // ─────────────────────────────────────────────
+  // 5. AI MODEL RELEASES (demo data — all linked to official sources)
+  // ─────────────────────────────────────────────
+  console.log("\n🤖 Seeding AI Model releases...");
+
+  type ModelReleaseType =
+    | "NEW_MODEL" | "MAJOR_RELEASE" | "MODEL_UPDATE" | "PREVIEW"
+    | "EXPERIMENTAL" | "OPEN_WEIGHT_RELEASE" | "RESEARCH_MODEL"
+    | "API_UPDATE" | "PRODUCT_LAUNCH" | "BENCHMARK_UPDATE";
+
+  const aiModels: Array<{
+    name: string;
+    developer: string;
+    family?: string;
+    version?: string;
+    releaseType: ModelReleaseType;
+    announcedAt?: string;
+    releasedAt?: string;
+    announcementUrl: string;
+    modelType?: string;
+    isOpenWeight?: boolean;
+    license?: string;
+    contextWindow?: number;
+    isMultimodal?: boolean;
+    hasCodeCapability?: boolean;
+    hasReasoningCapability?: boolean;
+    hasAgentCapability?: boolean;
+    apiAvailable?: boolean;
+    pricingUrl?: string;
+    newCapabilities?: string;
+    benchmarkClaims?: string;
+    officialSources: string[];
+    notes?: string;
+  }> = [
+    {
+      name: "GPT-4o",
+      developer: "OpenAI",
+      family: "GPT-4",
+      version: "gpt-4o",
+      releaseType: "NEW_MODEL",
+      announcedAt: "2024-05-13",
+      releasedAt: "2024-05-13",
+      announcementUrl: "https://openai.com/blog/hello-gpt-4o",
+      modelType: "multimodal",
+      isOpenWeight: false,
+      contextWindow: 128000,
+      isMultimodal: true,
+      hasCodeCapability: true,
+      hasReasoningCapability: false,
+      hasAgentCapability: true,
+      apiAvailable: true,
+      pricingUrl: "https://openai.com/pricing",
+      newCapabilities: "Real-time audio and video processing, faster response times across text, vision, and audio modalities. Natively multimodal — no pipeline stitching.",
+      officialSources: ["https://openai.com/blog/hello-gpt-4o"],
+    },
+    {
+      name: "GPT-4o mini",
+      developer: "OpenAI",
+      family: "GPT-4",
+      version: "gpt-4o-mini",
+      releaseType: "NEW_MODEL",
+      announcedAt: "2024-07-18",
+      releasedAt: "2024-07-18",
+      announcementUrl: "https://openai.com/blog/gpt-4o-mini-advancing-cost-efficient-intelligence",
+      modelType: "multimodal",
+      isOpenWeight: false,
+      contextWindow: 128000,
+      isMultimodal: true,
+      hasCodeCapability: true,
+      hasReasoningCapability: false,
+      hasAgentCapability: true,
+      apiAvailable: true,
+      pricingUrl: "https://openai.com/pricing",
+      newCapabilities: "Cost-efficient small model replacing GPT-3.5-Turbo for most tasks. Supports multimodal inputs.",
+      officialSources: ["https://openai.com/blog/gpt-4o-mini-advancing-cost-efficient-intelligence"],
+    },
+    {
+      name: "o1",
+      developer: "OpenAI",
+      family: "o-series",
+      version: "o1",
+      releaseType: "NEW_MODEL",
+      announcedAt: "2024-09-12",
+      releasedAt: "2024-12-05",
+      announcementUrl: "https://openai.com/blog/introducing-openai-o1",
+      modelType: "reasoning",
+      isOpenWeight: false,
+      contextWindow: 128000,
+      isMultimodal: false,
+      hasCodeCapability: true,
+      hasReasoningCapability: true,
+      hasAgentCapability: false,
+      apiAvailable: true,
+      newCapabilities: "Chain-of-thought reasoning trained with reinforcement learning. Designed for complex math, science, and coding problems.",
+      benchmarkClaims: "As stated in OpenAI announcement: o1 ranks in the 89th percentile on Codeforces, 83rd percentile on AIME 2024 (OpenAI, Sep 2024).",
+      officialSources: ["https://openai.com/blog/introducing-openai-o1"],
+    },
+    {
+      name: "o3",
+      developer: "OpenAI",
+      family: "o-series",
+      version: "o3",
+      releaseType: "NEW_MODEL",
+      announcedAt: "2024-12-20",
+      releasedAt: "2025-04-16",
+      announcementUrl: "https://openai.com/blog/announcing-o3-and-o4-mini",
+      modelType: "reasoning",
+      isOpenWeight: false,
+      contextWindow: 200000,
+      isMultimodal: true,
+      hasCodeCapability: true,
+      hasReasoningCapability: true,
+      hasAgentCapability: true,
+      apiAvailable: true,
+      newCapabilities: "Advanced reasoning model with tool use. Significantly stronger than o1 on coding and science benchmarks per OpenAI.",
+      benchmarkClaims: "As stated by OpenAI: o3 scores 87.7% on ARC-AGI semi-private eval (OpenAI, Dec 2024).",
+      officialSources: ["https://openai.com/blog/announcing-o3-and-o4-mini"],
+    },
+    {
+      name: "Claude 3.5 Sonnet",
+      developer: "Anthropic",
+      family: "Claude 3.5",
+      version: "claude-3-5-sonnet-20241022",
+      releaseType: "MODEL_UPDATE",
+      announcedAt: "2024-10-22",
+      releasedAt: "2024-10-22",
+      announcementUrl: "https://www.anthropic.com/news/claude-3-5-sonnet-and-haiku",
+      modelType: "LLM",
+      isOpenWeight: false,
+      contextWindow: 200000,
+      isMultimodal: true,
+      hasCodeCapability: true,
+      hasReasoningCapability: false,
+      hasAgentCapability: true,
+      apiAvailable: true,
+      pricingUrl: "https://www.anthropic.com/pricing",
+      newCapabilities: "Updated Claude 3.5 Sonnet with improved coding performance, computer use capability (beta), and enhanced instruction following.",
+      officialSources: ["https://www.anthropic.com/news/claude-3-5-sonnet-and-haiku"],
+    },
+    {
+      name: "Claude 3.7 Sonnet",
+      developer: "Anthropic",
+      family: "Claude 3.7",
+      version: "claude-3-7-sonnet-20250219",
+      releaseType: "NEW_MODEL",
+      announcedAt: "2025-02-19",
+      releasedAt: "2025-02-19",
+      announcementUrl: "https://www.anthropic.com/news/claude-3-7-sonnet",
+      modelType: "reasoning",
+      isOpenWeight: false,
+      contextWindow: 200000,
+      isMultimodal: true,
+      hasCodeCapability: true,
+      hasReasoningCapability: true,
+      hasAgentCapability: true,
+      apiAvailable: true,
+      newCapabilities: "Hybrid reasoning model — can use extended thinking mode for complex problems. First Anthropic model with explicit chain-of-thought traces.",
+      officialSources: ["https://www.anthropic.com/news/claude-3-7-sonnet"],
+    },
+    {
+      name: "Gemini 2.0 Flash",
+      developer: "Google",
+      family: "Gemini 2",
+      version: "gemini-2.0-flash",
+      releaseType: "NEW_MODEL",
+      announcedAt: "2024-12-11",
+      releasedAt: "2025-01-15",
+      announcementUrl: "https://deepmind.google/technologies/gemini/flash/",
+      modelType: "multimodal",
+      isOpenWeight: false,
+      contextWindow: 1000000,
+      isMultimodal: true,
+      hasCodeCapability: true,
+      hasReasoningCapability: false,
+      hasAgentCapability: true,
+      apiAvailable: true,
+      newCapabilities: "1M token context window, native tool use, real-time streaming, multimodal (image, audio, video). Optimized for speed and cost.",
+      officialSources: ["https://deepmind.google/technologies/gemini/flash/"],
+    },
+    {
+      name: "Llama 3.1",
+      developer: "Meta",
+      family: "Llama 3",
+      version: "3.1",
+      releaseType: "OPEN_WEIGHT_RELEASE",
+      announcedAt: "2024-07-23",
+      releasedAt: "2024-07-23",
+      announcementUrl: "https://ai.meta.com/blog/meta-llama-3-1/",
+      modelType: "LLM",
+      isOpenWeight: true,
+      license: "Llama 3.1 Community License",
+      contextWindow: 128000,
+      isMultimodal: false,
+      hasCodeCapability: true,
+      hasReasoningCapability: false,
+      hasAgentCapability: true,
+      apiAvailable: true,
+      newCapabilities: "Open-weight release in 8B, 70B, and 405B parameter sizes. 128K context. Tool use. First Meta model to support multilingual use cases.",
+      officialSources: ["https://ai.meta.com/blog/meta-llama-3-1/"],
+    },
+    {
+      name: "Llama 3.3",
+      developer: "Meta",
+      family: "Llama 3",
+      version: "3.3-70B",
+      releaseType: "OPEN_WEIGHT_RELEASE",
+      announcedAt: "2024-12-06",
+      releasedAt: "2024-12-06",
+      announcementUrl: "https://ai.meta.com/blog/llama-3-3/",
+      modelType: "LLM",
+      isOpenWeight: true,
+      license: "Llama 3.3 Community License",
+      contextWindow: 128000,
+      isMultimodal: false,
+      hasCodeCapability: true,
+      hasReasoningCapability: false,
+      hasAgentCapability: true,
+      apiAvailable: true,
+      newCapabilities: "70B model with performance comparable to Llama 3.1 405B per Meta's benchmarks. Instruction-tuned.",
+      benchmarkClaims: "As stated by Meta: Llama 3.3 70B achieves comparable results to Llama 3.1 405B on reasoning and coding tasks (Meta, Dec 2024).",
+      officialSources: ["https://ai.meta.com/blog/llama-3-3/"],
+    },
+    {
+      name: "Mistral Large 2",
+      developer: "Mistral",
+      family: "Mistral Large",
+      version: "mistral-large-2407",
+      releaseType: "MAJOR_RELEASE",
+      announcedAt: "2024-07-24",
+      releasedAt: "2024-07-24",
+      announcementUrl: "https://mistral.ai/news/mistral-large-2407/",
+      modelType: "LLM",
+      isOpenWeight: true,
+      license: "Mistral Research License",
+      contextWindow: 128000,
+      isMultimodal: false,
+      hasCodeCapability: true,
+      hasReasoningCapability: false,
+      hasAgentCapability: true,
+      apiAvailable: true,
+      newCapabilities: "123B parameter model. Strong multilingual and coding capabilities. Available for research use.",
+      officialSources: ["https://mistral.ai/news/mistral-large-2407/"],
+    },
+    {
+      name: "Grok 3",
+      developer: "xAI",
+      family: "Grok",
+      version: "3",
+      releaseType: "NEW_MODEL",
+      announcedAt: "2025-02-17",
+      releasedAt: "2025-02-17",
+      announcementUrl: "https://x.ai/blog/grok-3",
+      modelType: "reasoning",
+      isOpenWeight: false,
+      contextWindow: 131072,
+      isMultimodal: true,
+      hasCodeCapability: true,
+      hasReasoningCapability: true,
+      hasAgentCapability: true,
+      apiAvailable: true,
+      newCapabilities: "Trained on Colossus cluster. Includes DeepSearch and Think modes. Claims state-of-the-art performance on several benchmarks per xAI.",
+      benchmarkClaims: "As stated by xAI: Grok 3 achieves state-of-the-art on AIME 2025 and GPQA Diamond (xAI, Feb 2025).",
+      officialSources: ["https://x.ai/blog/grok-3"],
+    },
+  ];
+
+  for (const modelData of aiModels) {
+    await db.aIModel.upsert({
+      where: {
+        // No unique constraint on name+developer, use a workaround: find then create
+        id: (await db.aIModel.findFirst({
+          where: { name: modelData.name, developer: modelData.developer, organizationId: org.id },
+          select: { id: true },
+        }))?.id ?? "new",
+      },
+      update: {},
+      create: {
+        name: modelData.name,
+        developer: modelData.developer,
+        family: modelData.family ?? null,
+        version: modelData.version ?? null,
+        releaseType: modelData.releaseType,
+        announcedAt: modelData.announcedAt ? new Date(modelData.announcedAt) : null,
+        releasedAt: modelData.releasedAt ? new Date(modelData.releasedAt) : null,
+        announcementUrl: modelData.announcementUrl,
+        modelType: modelData.modelType ?? null,
+        isOpenWeight: modelData.isOpenWeight ?? null,
+        license: modelData.license ?? null,
+        contextWindow: modelData.contextWindow ?? null,
+        isMultimodal: modelData.isMultimodal ?? null,
+        hasCodeCapability: modelData.hasCodeCapability ?? null,
+        hasReasoningCapability: modelData.hasReasoningCapability ?? null,
+        hasAgentCapability: modelData.hasAgentCapability ?? null,
+        apiAvailable: modelData.apiAvailable ?? null,
+        pricingUrl: modelData.pricingUrl ?? null,
+        newCapabilities: modelData.newCapabilities ?? null,
+        benchmarkClaims: modelData.benchmarkClaims ?? null,
+        officialSources: modelData.officialSources,
+        notes: modelData.notes ?? null,
+        organizationId: org.id,
+      },
+    });
+    console.log(`✓ AI Model: ${modelData.name} (${modelData.developer})`);
+  }
+
   console.log("\n✅ Seed complete.");
   console.log(
     "⚠  All sources are seeded as DISCONNECTED/disabled. Use the Source Manager to test and enable each one."

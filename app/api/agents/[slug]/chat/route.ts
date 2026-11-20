@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { streamText } from "ai";
 import { selectModel, getModelName } from "@/lib/ai/router";
 import type { AgentSlug } from "@/lib/ai/router";
+import { worldMonitor } from "@/lib/ai/tools/worldMonitor";
 
 // POST /api/agents/[slug]/chat
 // Streams a response from the agent using its system prompt and the AI SDK.
@@ -85,6 +86,10 @@ export async function POST(
       system: agent.systemPrompt,
       messages,
       maxTokens: 2048,
+      tools: {
+        worldMonitor,
+      },
+      maxSteps: 5, // allow tool call → response in a single stream
       onFinish: async ({ text }) => {
         // Log assistant response and mark run complete
         await db.runMessage.create({
