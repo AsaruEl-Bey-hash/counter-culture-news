@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import { AGENTS, type AgentConfig } from "@/lib/ai/agentConfig";
+import { AgentAvatar } from "@/components/agents/AgentAvatar";
 
 // ─────────────────────────────────────────────
 // Types
@@ -83,18 +84,12 @@ function AgentRingNode({
           ${isInteractive && !isSelected ? "hover:opacity-70 hover:scale-105" : ""}
         `}
       >
-        {agent.portrait ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={agent.portrait}
-            alt={agent.name}
-            className="w-full h-full rounded-full object-cover"
-          />
-        ) : (
-          <span className={`text-sm font-black tracking-wider ${agent.accent.text}`}>
-            {agent.initials}
-          </span>
-        )}
+        <AgentAvatar
+          slug={agent.slug}
+          size="lg"
+          status={status === "speaking" ? "speaking" : status === "thinking" ? "thinking" : status === "streaming" ? "responding" : "idle"}
+          className="h-full w-full border-0"
+        />
 
         {/* Speaking audio pulse */}
         {status === "speaking" && (
@@ -247,15 +242,7 @@ function TranscriptPanel({
         const isVoicePlaying = speakingSlug === entry.agentSlug && !entry.streaming;
         return (
           <div key={entry.id} className="flex gap-3">
-            <div
-              className={`flex-shrink-0 w-8 h-8 rounded-full border flex items-center justify-center text-[10px] font-black transition-all duration-300 ${
-                cfg
-                  ? `${cfg.accent.bg} ${cfg.accent.border} ${cfg.accent.text}`
-                  : "bg-gray-800 border-gray-700 text-gray-500"
-              } ${isVoicePlaying ? "scale-110 shadow-md" : ""}`}
-            >
-              {cfg?.initials ?? entry.agentSlug.slice(0, 2).toUpperCase()}
-            </div>
+            <AgentAvatar slug={entry.agentSlug} size="sm" status={isVoicePlaying ? "speaking" : entry.streaming ? "responding" : "idle"} className={isVoicePlaying ? "scale-110 shadow-md" : ""} />
             <div className="flex-1 min-w-0">
               <div className="flex items-baseline gap-2 mb-1">
                 <span

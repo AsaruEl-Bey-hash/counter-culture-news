@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { PublicHeader } from "@/components/public/PublicHeader";
 import { categoryLabel, safeHttpUrl } from "@/components/public/ArticleCard";
+import { AgentByline } from "@/components/agents/AgentByline";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -73,7 +74,7 @@ export default async function StoryPage({ params }: Props) {
           <h1 className="mt-4 font-serif text-4xl font-black leading-[1.04] tracking-[-0.04em] sm:text-6xl">{article.title}</h1>
           {article.subtitle && <p className="mt-5 font-serif text-xl leading-8 text-[#aab3c1] sm:text-2xl">{article.subtitle}</p>}
           <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2 border-y border-[#273247] py-3 text-sm text-[#7c8798]">
-            <span>{article.bylineAgentName ? `Counter Culture News · ${article.bylineAgentName}` : "Counter Culture News Staff"}</span>
+            {article.bylineAgentName ? <AgentByline name={article.bylineAgentName} /> : <span>Counter Culture News Staff</span>}
             {dateText && <time dateTime={article.publishedAt!.toISOString()}>Published {dateText}</time>}
             {updatedDateText && <time dateTime={article.updatedAt.toISOString()}>Updated {updatedDateText}</time>}
             {article.readingTimeMin && <span>{article.readingTimeMin} min read</span>}

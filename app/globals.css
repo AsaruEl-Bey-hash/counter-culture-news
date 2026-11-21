@@ -1,26 +1,140 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --background: #080b11;
+  --foreground: #dce4f0;
+  --rr-border: #1c2535;
+  --rr-accent: #e11d48;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  height: 100%;
 }
 
 body {
-  background: var(--background);
+  background-color: var(--background);
+  background-image:
+    radial-gradient(circle at 12% -10%, rgba(225, 29, 72, 0.08), transparent 38%),
+    radial-gradient(circle at 92% 110%, rgba(8, 217, 245, 0.07), transparent 40%),
+    radial-gradient(rgba(255, 255, 255, 0.025) 0.6px, transparent 0.6px);
+  background-size: auto, auto, 5px 5px;
+  background-attachment: fixed;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: rgba(225, 29, 72, 0.35);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 1px solid rgba(244, 63, 94, 0.7);
+  outline-offset: 2px;
+}
+
+/* Thin intelligence-terminal scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #273247 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #273247;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #33415a;
+  background-clip: padding-box;
+}
+
+@keyframes rr-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes rr-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.rr-live-dot {
+  animation: rr-blink 1.8s ease-in-out infinite;
+}
+
+.rr-rise {
+  animation: rr-rise 180ms ease-out both;
+}
+
+/* Faint scanline texture for command surfaces */
+.rr-scanlines {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.018) 0px,
+    rgba(255, 255, 255, 0.018) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-live-dot,
+  .rr-rise {
+    animation: none;
+  }
+}
+
+
+html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+
+/* Public stories feel like marked-up newsroom files, not a broadcast shell. */
+.ccn-sheet {
+  position: relative;
+  border-left: 2px solid rgba(239, 52, 58, 0.75) !important;
+  background-image: linear-gradient(135deg, rgba(255,255,255,.025), transparent 55%);
+}
+.ccn-sheet::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 14px;
+  width: 38px;
+  height: 4px;
+  background: rgba(8, 217, 245, .65);
+  transform: rotate(-2deg);
 }

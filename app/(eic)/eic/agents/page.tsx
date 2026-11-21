@@ -1,6 +1,7 @@
 import { requireEIC } from "@/lib/eic/auth";
 import { db } from "@/lib/db";
 import Link from "next/link";
+import { AgentAvatar } from "@/components/agents/AgentAvatar";
 
 export default async function AgentManagementPage() {
   const ctx = await requireEIC();
@@ -28,9 +29,9 @@ export default async function AgentManagementPage() {
             key={agent.id}
             className="bg-gray-900 border border-gray-800 rounded-xl p-5"
           >
-            <div className="flex items-start justify-between mb-3">
+            <div className="flex items-start justify-between mb-3 gap-3">
               <div>
-                <div className="text-white font-bold text-sm">{agent.name}</div>
+                <div className="flex items-center gap-2 text-white font-bold text-sm"><AgentAvatar slug={agent.slug} size="md" />{agent.name}</div>
                 <div className="text-gray-500 text-xs">{agent.role}</div>
               </div>
               <span

@@ -26,7 +26,7 @@ export default async function HomePage() {
       })
     : [],
   organization ? await db.feedItem.findMany({ where: { source: { organizationId: organization.id, isEnabled: true, status: { in: ["LIVE", "CONNECTED"] } } }, orderBy: [{ publishedAt: "desc" }, { retrievedAt: "desc" }], take: 30, select: { id: true, title: true, originalUrl: true, retrievedAt: true, verificationStatus: true, source: { select: { name: true, slug: true, category: true, regions: true } } } }) : [],
-  organization ? await db.source.findMany({ where: { organizationId: organization.id, isEnabled: true, status: { in: ["LIVE", "CONNECTED"] } }, orderBy: [{ priority: "desc" }, { name: "asc" }], select: { name: true, slug: true } }) : [],
+  organization ? await db.source.findMany({ where: { organizationId: organization.id, isEnabled: true, status: { in: ["LIVE", "CONNECTED"] } }, orderBy: [{ priority: "desc" }, { name: "asc" }], select: { name: true, slug: true, feedUrl: true } }) : [],
   ]);
 
   const lead = articles[0];
@@ -46,7 +46,7 @@ export default async function HomePage() {
           <p className="mt-5 max-w-2xl text-base leading-7 text-white/65 sm:text-lg">
             Counter Culture News reports on the forces shaping our communities, technology, and public life. We follow the evidence and show our work.
           </p>
-          <Link href="/dashboard" className="mt-7 inline-flex items-center rounded-full bg-[#a13224] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#81251b]">
+          <Link href="/dashboard" className="mt-7 inline-flex items-center border border-[#ef343a] bg-[#ef343a] px-5 py-3 text-sm font-black uppercase tracking-wide text-white transition hover:bg-transparent">
             Open the newsroom workspace <span aria-hidden="true" className="ml-2">→</span>
           </Link>
         </section>
@@ -54,8 +54,8 @@ export default async function HomePage() {
         <section className="my-6 grid gap-5 lg:grid-cols-[1.5fr_1fr]">
           <WorldSignalMap sourceCount={new Set(feedItems.map((item) => item.source.slug)).size} />
           <Link href="/verification" className="group flex flex-col justify-between border border-[#ef343a]/40 bg-[#140d12] p-5 transition hover:border-[#ef343a] sm:p-6">
-            <div><p className="font-mono text-[10px] font-bold uppercase tracking-[.2em] text-[#ff5960]">Claim check · evidence first</p><h2 className="mt-2 text-2xl font-black uppercase">R3ALITY CHECK</h2><p className="mt-2 text-sm leading-6 text-white/60">Drop a headline. Follow the receipts. See what holds up.</p></div>
-            <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4"><span className="font-mono text-[9px] uppercase tracking-wide text-white/45">AI assisted · human reviewed</span><span className="text-lg text-[#ff5960] transition group-hover:translate-x-1">↗</span></div>
+            <div><p className="font-mono text-[10px] font-bold uppercase tracking-[.2em] text-[#ff5960]">Claim check · evidence first</p><h2 className="mt-2 text-2xl font-black uppercase">R3ALITY CHECK</h2><p className="mt-2 text-sm leading-6 text-white/60">A shared mentor workflow for all six agents. Follow the evidence, contradictions, and unresolved questions.</p></div>
+            <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-4"><span className="font-mono text-[9px] uppercase tracking-wide text-white/45">Human editors decide · evidence open to readers</span><span className="text-lg text-[#ff5960] transition group-hover:translate-x-1">↗</span></div>
           </Link>
         </section>
         <SignalDesk sources={feedSources} items={feedItems.map((item) => ({ id: item.id, title: item.title, url: item.originalUrl, retrievedAt: item.retrievedAt.toISOString(), verificationStatus: item.verificationStatus, sourceName: item.source.name, sourceSlug: item.source.slug, category: item.source.category, regions: item.source.regions }))} />
@@ -63,11 +63,11 @@ export default async function HomePage() {
         {lead ? (
           <section className="grid gap-8 border-b border-white/10 py-8 lg:grid-cols-[1.5fr_1fr] lg:py-10">
             <ArticleCard article={lead} featured />
-            <div className="flex flex-col justify-center border-t border-[#c9c4b8] pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
+            <div className="flex flex-col justify-center border-t border-white/10 pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#ff343a]">The newsroom</p>
               <h2 className="mt-3 font-serif text-3xl font-bold leading-tight">Reporting first. Intelligence in the service of journalism.</h2>
-              <p className="mt-4 leading-7 text-white/65">REBEL RELAY is our AI agent team: rebels who surface and relay information to human editors. R3ALITY CHECK guides each claim through evidence checks; people make the final editorial call.</p>
-              <Link href="/about" className="mt-6 w-fit border-b border-[#a13224] pb-1 text-sm font-bold text-[#ff343a]">How we work →</Link>
+              <p className="mt-4 leading-7 text-white/65">REBEL RELAY is our six-agent AI team: each agent relays findings from its specialty. R3ALITY CHECK is their shared mentor and evidence guide. Human editors decide; readers can inspect published evidence and reasoning.</p>
+              <Link href="/about" className="mt-6 w-fit border-b border-[#ef343a] pb-1 text-sm font-bold text-[#ff343a]">How we work →</Link>
             </div>
           </section>
         ) : (

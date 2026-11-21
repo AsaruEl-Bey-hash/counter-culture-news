@@ -82,6 +82,11 @@ export default function SourcesPage() {
   const [ingestResults, setIngestResults] = useState<Record<string, { newItems: number; skipped: number; error?: string }>>({});
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [error, setError] = useState<string | null>(null);
+  const [youtubeName, setYoutubeName] = useState("");
+  const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [youtubeCategory, setYoutubeCategory] = useState("SOCIAL_MEDIA");
+  const [youtubeMessage, setYoutubeMessage] = useState<string | null>(null);
+  const [youtubeSaving, setYoutubeSaving] = useState(false);
 
   const loadSources = useCallback(async () => {
     setLoading(true);
@@ -103,6 +108,8 @@ export default function SourcesPage() {
   }, [categoryFilter]);
 
   useEffect(() => {
+    // Initial load synchronizes this screen with the source API.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadSources();
   }, [loadSources]);
 
@@ -146,6 +153,31 @@ export default function SourcesPage() {
     }
   }
 
+  async function addYouTubeChannel(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setYoutubeMessage(null);
+    let parsedUrl: URL;
+    try { parsedUrl = new URL(youtubeUrl.trim()); } catch { setYoutubeMessage("Enter a valid YouTube channel feed URL."); return; }
+    const channelId = parsedUrl.searchParams.get("channel_id");
+    if (parsedUrl.protocol !== "https:" || !["youtube.com", "www.youtube.com"].includes(parsedUrl.hostname) || parsedUrl.pathname !== "/feeds/videos.xml" || !channelId || !/^UC[a-zA-Z0-9_-]{22}$/.test(channelId)) {
+      setYoutubeMessage("Use the channel RSS URL: https://www.youtube.com/feeds/videos.xml?channel_id=UC… (a 24-character channel ID). No channel is selected until you provide its real ID.");
+      return;
+    }
+    const name = youtubeName.trim();
+    if (!name) { setYoutubeMessage("Add a label so the source is recognizable in the feed tabs."); return; }
+    const slug = `youtube-${channelId.slice(2).toLowerCase()}`;
+    setYoutubeSaving(true);
+    try {
+      const response = await fetch("/api/sources", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: `${name} · YouTube`, slug, url: `https://www.youtube.com/channel/${channelId}`, feedUrl: parsedUrl.toString(), connectionType: "RSS", category: youtubeCategory, notes: "YouTube channel RSS feed. Added by newsroom staff; test before enabling." }) });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "Could not add channel.");
+      setYoutubeMessage("Channel saved as DISCONNECTED. Test the feed below, then enable it to add a YouTube tab to the home signal desk.");
+      setYoutubeName(""); setYoutubeUrl(""); await loadSources();
+    } catch (caught) {
+      setYoutubeMessage(caught instanceof Error ? caught.message : "Could not add channel.");
+    } finally { setYoutubeSaving(false); }
+  }
+
   const categories = ["all", ...Array.from(new Set(sources.map((s) => s.category))).sort()];
 
   const statusOrder: SourceStatus[] = ["LIVE", "CONNECTED", "DEGRADED", "DISCONNECTED", "DEMO", "UNAVAILABLE"];
@@ -184,6 +216,17 @@ export default function SourcesPage() {
           test before enabling.
         </p>
       </div>
+
+      <section className="mb-6 rounded-xl border border-red-900/70 bg-[#130c11] p-4 sm:p-5" aria-labelledby="youtube-feed-title">
+        <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-mono text-[10px] font-bold uppercase tracking-[.18em] text-red-300">REBEL RELAY · SOURCE CONNECTION</p><h2 id="youtube-feed-title" className="mt-1 text-lg font-black text-white">Add a YouTube channel feed</h2><p className="mt-1 max-w-2xl text-xs leading-5 text-gray-400">Paste a real channel RSS URL. New channels stay disconnected until you test and enable them. Enabled channel items appear under a YouTube tab on the public signal desk.</p></div><span className="border border-white/15 px-2 py-1 font-mono text-[9px] uppercase text-white/45">No default channels</span></div>
+        <form onSubmit={addYouTubeChannel} className="mt-4 grid gap-3 sm:grid-cols-[1fr_1.7fr_180px_auto]">
+          <label className="text-[10px] font-bold uppercase tracking-wide text-gray-400">Channel label<input value={youtubeName} onChange={(event) => setYoutubeName(event.target.value)} placeholder="e.g. channel name" maxLength={150} className="mt-1 block w-full border border-gray-700 bg-black/40 px-3 py-2 text-sm normal-case text-white outline-none focus:border-cyan-400" /></label>
+          <label className="text-[10px] font-bold uppercase tracking-wide text-gray-400">YouTube RSS URL<input value={youtubeUrl} onChange={(event) => setYoutubeUrl(event.target.value)} placeholder="https://www.youtube.com/feeds/videos.xml?channel_id=UC…" className="mt-1 block w-full border border-gray-700 bg-black/40 px-3 py-2 text-xs normal-case text-white outline-none focus:border-cyan-400" /></label>
+          <label className="text-[10px] font-bold uppercase tracking-wide text-gray-400">Feed category<select value={youtubeCategory} onChange={(event) => setYoutubeCategory(event.target.value)} className="mt-1 block w-full border border-gray-700 bg-[#080b11] px-3 py-2 text-sm text-white outline-none focus:border-cyan-400"><option value="SOCIAL_MEDIA">Social media</option><option value="NEWS">News</option><option value="WORLD">World</option><option value="TECHNOLOGY">Technology</option><option value="RESEARCH">Research</option><option value="ENTERTAINMENT">Entertainment</option></select></label>
+          <button disabled={youtubeSaving} className="self-end border border-red-500 bg-red-600 px-4 py-2 text-xs font-black uppercase text-white hover:bg-red-500 disabled:opacity-50">{youtubeSaving ? "Saving…" : "Add channel"}</button>
+        </form>
+        {youtubeMessage && <p role="status" className="mt-3 border-l-2 border-cyan-400 pl-3 text-xs leading-5 text-cyan-100">{youtubeMessage}</p>}
+      </section>
 
       {/* Stats row */}
       <div className="grid grid-cols-3 md:grid-cols-6 gap-3 mb-6">
@@ -227,7 +270,7 @@ export default function SourcesPage() {
       {/* Alert banner */}
       <div className="bg-yellow-950/40 border border-yellow-800/50 rounded-lg px-4 py-3 mb-5 text-xs text-yellow-400">
         <strong>⚠ All sources require testing before enabling.</strong> Use
-        "Test Connection" to verify the feed URL is reachable. Sources will not
+        &quot;Test Connection&quot; to verify the feed URL is reachable. Sources will not
         fetch data while disabled.
       </div>
 

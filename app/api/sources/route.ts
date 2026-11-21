@@ -129,6 +129,19 @@ export async function POST(req: NextRequest) {
 
   const data = parsed.data;
 
+  if (data.feedUrl) {
+    const feedUrl = new URL(data.feedUrl);
+    if (["youtube.com", "www.youtube.com"].includes(feedUrl.hostname)) {
+      const channelId = feedUrl.searchParams.get("channel_id");
+      if (feedUrl.protocol !== "https:" || feedUrl.pathname !== "/feeds/videos.xml" || !channelId || !/^UC[a-zA-Z0-9_-]{22}$/.test(channelId)) {
+        return NextResponse.json(
+          { error: "YouTube feeds must use the channel RSS URL with a valid channel_id." },
+          { status: 400 }
+        );
+      }
+    }
+  }
+
   // Check slug uniqueness within org
   const existing = await db.source.findUnique({
     where: { organizationId_slug: { organizationId: orgId, slug: data.slug } },

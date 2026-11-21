@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import { AGENTS } from "@/lib/ai/agentConfig";
+import { AgentAvatar } from "@/components/agents/AgentAvatar";
 
 // ─────────────────────────────────────────────
 // Types
@@ -552,6 +553,7 @@ function StoryList({
                     </span>
                   </div>
                   <div className="text-[10px] text-gray-600 mt-0.5">
+                    {a.bylineAgentName && AGENTS.some((agent) => a.bylineAgentName?.toLowerCase().startsWith(agent.slug)) && <AgentAvatar slug={a.bylineAgentName.toLowerCase().split(" ")[0]} size="xs" />}
                     {a.bylineAgentName ?? "No byline"}
                     {a.wordCount ? ` · ${a.wordCount.toLocaleString()} words` : ""}
                     {a._count.revisions > 0 ? ` · ${a._count.revisions} revision${a._count.revisions !== 1 ? "s" : ""}` : ""}

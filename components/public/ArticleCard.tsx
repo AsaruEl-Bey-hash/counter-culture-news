@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AgentByline } from "@/components/agents/AgentByline";
 
 type ArticleCardData = {
   id: string;
@@ -50,7 +51,7 @@ export function ArticleCard({ article, featured = false }: { article: ArticleCar
       {article.subtitle && <p className={`${featured ? "text-xl" : "text-base"} mt-3 font-medium leading-snug text-[#aab3c1]`}>{article.subtitle}</p>}
       {!article.subtitle && article.summary && <p className="mt-3 leading-6 text-[#aab3c1]">{article.summary}</p>}
       <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#7c8798]">
-        <span>{article.bylineAgentName ? `Counter Culture News · ${article.bylineAgentName}` : "Counter Culture News Staff"}</span>
+        {article.bylineAgentName ? <AgentByline name={article.bylineAgentName} /> : <span>Counter Culture News Staff</span>}
         {article.publishedAt && <time dateTime={article.publishedAt.toISOString()}>{new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(article.publishedAt)}</time>}
         {article.readingTimeMin && <span>{article.readingTimeMin} min read</span>}
       </div>

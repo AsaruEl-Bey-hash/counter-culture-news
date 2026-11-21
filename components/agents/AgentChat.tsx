@@ -210,7 +210,7 @@ export function AgentChat({ agents, hasOpenAI, hasElevenLabs = false, canManageV
           style={{ backgroundImage: `radial-gradient(ellipse at 85% 0%, ${activeAgent.colors.accentHex}22, transparent 42%), linear-gradient(115deg, #171f20, #131719 55%, #111519)` }}
         >
           <div className="absolute -right-10 -top-20 h-56 w-56 rounded-full border border-white/[0.04]" />
-          <AgentPortrait slug={activeAgent.slug} />
+          <AgentPortrait slug={activeAgent.slug} status={voicePlaying ? "speaking" : isLoading ? "responding" : "idle"} />
           <div className="relative min-w-0 flex-1">
             <div className="mb-2 flex flex-wrap items-center gap-2">
               <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-gray-400">{activeAgent.codename}</span>
@@ -251,7 +251,7 @@ export function AgentChat({ agents, hasOpenAI, hasElevenLabs = false, canManageV
               }`}
             >
               {/* Avatar */}
-              {msg.role === "user" ? <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-[10px] font-bold text-gray-300">YOU</div> : <AgentPortrait slug={activeAgent.slug} size="small" />}
+              {msg.role === "user" ? <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-[10px] font-bold text-gray-300">YOU</div> : <AgentPortrait slug={activeAgent.slug} size="small" status={voicePlaying ? "speaking" : "idle"} />}
 
               {/* Bubble */}
               <div
@@ -269,7 +269,7 @@ export function AgentChat({ agents, hasOpenAI, hasElevenLabs = false, canManageV
           {/* Loading indicator — streaming in progress */}
           {isLoading && messages[messages.length - 1]?.role === "user" && (
             <div className="flex gap-3">
-              <AgentPortrait slug={activeAgent.slug} size="small" />
+              <AgentPortrait slug={activeAgent.slug} size="small" status="responding" />
               <div className="rounded-2xl rounded-tl-sm border border-white/[0.06] bg-[#171d20] px-4 py-3">
                 <TypingDots color={activeAgent.colors.accentHex} />
               </div>

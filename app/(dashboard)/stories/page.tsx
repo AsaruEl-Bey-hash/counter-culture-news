@@ -2,6 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
+import { AgentAvatar } from "@/components/agents/AgentAvatar";
+import { getAgentConfig } from "@/lib/ai/agentConfig";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -55,10 +57,6 @@ const PRIORITY_CONFIG: Record<ArticlePriority, { label: string; color: string }>
   NORMAL:   { label: "Normal",   color: "text-gray-500" },
   HIGH:     { label: "High",     color: "text-orange-400" },
   BREAKING: { label: "Breaking", color: "text-red-400" },
-};
-
-const AGENT_ICONS: Record<string, string> = {
-  terra: "🌍", ghost: "🔥", root: "⚡", echo: "💧", oracle: "🔮", nyx: "🌑",
 };
 
 const STATUSES: ArticleStatus[] = [
@@ -254,7 +252,7 @@ function StoryCard({ item }: { item: ArticleSummary }) {
   const sc  = STATUS_CONFIG[item.status];
   const pc  = PRIORITY_CONFIG[item.priority];
   const agentKey = item.bylineAgentName?.toLowerCase().split(" ")[0] ?? "";
-  const icon = AGENT_ICONS[agentKey] ?? "◈";
+  const hasKnownAgent = Boolean(getAgentConfig(agentKey));
 
   return (
     <Link
@@ -308,7 +306,7 @@ function StoryCard({ item }: { item: ArticleSummary }) {
             {/* Byline */}
             {item.bylineAgentName && (
               <span className="text-[10px] text-gray-600 flex items-center gap-1">
-                <span>{icon}</span>
+                {hasKnownAgent && <AgentAvatar slug={agentKey} size="xs" />}
                 <span>{item.bylineAgentName}</span>
               </span>
             )}
