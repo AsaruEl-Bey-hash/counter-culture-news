@@ -6,6 +6,7 @@ import { streamText } from "ai";
 import { selectModel, getModelName } from "@/lib/ai/router";
 import type { AgentSlug } from "@/lib/ai/router";
 import { worldMonitor } from "@/lib/ai/tools/worldMonitor";
+import { R3ALITY_CHECK_TEAM_PROMPT } from "@/lib/ai/prompts";
 
 // POST /api/agents/[slug]/chat
 // Streams a response from the agent using its system prompt and the AI SDK.
@@ -81,7 +82,7 @@ export async function POST(
   try {
     const result = streamText({
       model,
-      system: agent.systemPrompt,
+      system: `${agent.systemPrompt}\n\n${R3ALITY_CHECK_TEAM_PROMPT}`,
       messages,
       maxTokens: 2048,
       tools: {

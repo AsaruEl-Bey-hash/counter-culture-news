@@ -46,10 +46,10 @@ export async function POST(
     data: { isAiAnalysis: true, humanReviewRequired: true },
   });
 
-  // ECHO is our verification agent
+  // ECHO leads this specialist run; the shared R3ALITY CHECK workflow is available to every agent.
   const systemPrompt = `${ECHO_SYSTEM_PROMPT}
 
-You are running a structured 15-stage verification pipeline on a submitted claim.
+You are ECHO, a specialist guide running the shared 15-stage R3ALITY CHECK workflow on a submitted claim. Other REBEL RELAY agents use the same evidence method from their specialist desks. Human editors own the final classification and publication decision; human viewers can inspect the published evidence record.
 Your job is to analyze the claim rigorously, search the intelligence feed, and produce a structured analysis.
 
 CRITICAL RULES:

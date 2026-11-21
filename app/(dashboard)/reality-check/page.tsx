@@ -5,7 +5,7 @@
  *
  * Phase 4D — R3ALITY CHECK (enhanced Phase 5B)
  * 15-stage AI-assisted evidence verification pipeline.
- * Uses ECHO agent + worldMonitor tool + source tier scoring.
+ * Shared R3ALITY CHECK workflow used by all six agents; ECHO specializes in verification. Human editors own final classifications and publication.
  *
  * CRITICAL: humanReviewRequired is always true for AI-analyzed items.
  * Verification status and confidence score are always separate fields.
@@ -289,10 +289,10 @@ export default function RealityCheckPage() {
       <div className="bg-yellow-900/20 border border-yellow-700/30 rounded-lg px-4 py-3 text-xs text-yellow-400 space-y-1">
         <div className="font-semibold">⚠ HOW R3ALITY CHECK WORKS</div>
         <ul className="list-disc list-inside text-yellow-500 space-y-0.5">
-          <li>Human review is required for all AI-analyzed items — results are not independently verified</li>
+          <li>All six agents use this workflow from their specialist desks; a human editor confirms the final classification</li>
           <li>AI detection results are never presented as proof</li>
           <li>Verification status and confidence score are separate measures</li>
-          <li>False information is labeled only when traceable evidence directly disproves the claim; otherwise it stays disputed or unverified</li>
+          <li>Published classifications and evidence are visible to human readers after editor review; readers can inspect sources, reasoning, and unresolved questions</li>
         </ul>
       </div>
 
