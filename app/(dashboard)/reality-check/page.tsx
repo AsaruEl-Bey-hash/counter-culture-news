@@ -3,7 +3,7 @@
 /**
  * app/(dashboard)/reality-check/page.tsx
  *
- * Phase 4D — Reality Check (enhanced Phase 5B)
+ * Phase 4D — R3ALITY CHECK (enhanced Phase 5B)
  * 15-stage AI-assisted evidence verification pipeline.
  * Uses ECHO agent + worldMonitor tool + source tier scoring.
  *
@@ -76,7 +76,7 @@ const STATUS_CONFIG: Record<VerificationStatus, { color: string; bg: string; lab
   CONFIRMED:          { color: "text-emerald-400", bg: "bg-emerald-900/30 border-emerald-700/40", label: "Confirmed" },
   PARTIALLY_CONFIRMED:{ color: "text-lime-400",    bg: "bg-lime-900/20 border-lime-700/40",       label: "Partially Confirmed" },
   DISPUTED:           { color: "text-yellow-400",  bg: "bg-yellow-900/20 border-yellow-700/40",   label: "Disputed" },
-  CONTRADICTED:       { color: "text-red-400",     bg: "bg-red-900/20 border-red-700/40",         label: "Contradicted" },
+  CONTRADICTED:       { color: "text-red-400",     bg: "bg-red-900/20 border-red-700/40",         label: "Contradicted by evidence" },
   UNVERIFIED:         { color: "text-gray-400",    bg: "bg-gray-800/60 border-gray-700/40",       label: "Unverified" },
   UNKNOWN:            { color: "text-gray-500",    bg: "bg-gray-800/40 border-gray-800",          label: "Unknown" },
 };
@@ -272,9 +272,9 @@ export default function RealityCheckPage() {
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-white">Reality Check</h1>
+          <h1 className="text-2xl font-bold text-white">R3ALITY CHECK</h1>
           <p className="text-gray-400 text-sm mt-1">
-            Evidence verification pipeline — {pagination.total} claim{pagination.total !== 1 ? "s" : ""} on record
+            Verification guide · evidence, contradictions, and unknowns — {pagination.total} claim{pagination.total !== 1 ? "s" : ""} on record
           </p>
         </div>
         <button
@@ -287,12 +287,12 @@ export default function RealityCheckPage() {
 
       {/* Critical disclosure */}
       <div className="bg-yellow-900/20 border border-yellow-700/30 rounded-lg px-4 py-3 text-xs text-yellow-400 space-y-1">
-        <div className="font-semibold">⚠ VERIFICATION DISCLOSURES</div>
+        <div className="font-semibold">⚠ HOW R3ALITY CHECK WORKS</div>
         <ul className="list-disc list-inside text-yellow-500 space-y-0.5">
           <li>Human review is required for all AI-analyzed items — results are not independently verified</li>
           <li>AI detection results are never presented as proof</li>
           <li>Verification status and confidence score are separate measures</li>
-          <li>Sources cannot be fabricated — unverifiable items are marked as UNKNOWN</li>
+          <li>False information is labeled only when traceable evidence directly disproves the claim; otherwise it stays disputed or unverified</li>
         </ul>
       </div>
 
@@ -649,13 +649,13 @@ function DetailView({
       <div>
         <button onClick={onBack} className="text-gray-500 hover:text-gray-300 text-sm mb-4">← Back to list</button>
         <div className="flex items-start justify-between gap-4">
-          <h1 className="text-xl font-bold text-white leading-snug flex-1">Reality Check</h1>
+          <h1 className="text-xl font-bold text-white leading-snug flex-1">R3ALITY CHECK</h1>
           {!running && !pipelineComplete && (
             <button
               onClick={runPipeline}
               className="flex-shrink-0 flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm font-medium transition-colors"
             >
-              ▶ Run 15-Stage Pipeline
+              ▶ Run R3ALITY CHECK
             </button>
           )}
           {running && (
@@ -669,7 +669,7 @@ function DetailView({
               onClick={runPipeline}
               className="flex-shrink-0 flex items-center gap-2 px-4 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-gray-300 text-sm transition-colors"
             >
-              ↺ Re-run Pipeline
+              ↺ Re-run R3ALITY CHECK
             </button>
           )}
         </div>
@@ -685,7 +685,7 @@ function DetailView({
 
       {/* Claim block */}
       <div className="bg-gray-900 border border-gray-800 rounded-xl p-5">
-        <div className="text-gray-500 text-xs font-semibold uppercase tracking-widest mb-2">Claim Under Investigation</div>
+        <div className="text-gray-500 text-xs font-semibold uppercase tracking-widest mb-2">Claim R3ALITY CHECK is examining</div>
         <p className="text-white text-sm leading-relaxed mb-3">{item.claimText}</p>
         {item.context && (
           <div className="border-t border-gray-800 pt-3">

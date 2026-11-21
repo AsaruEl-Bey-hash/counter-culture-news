@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-const fieldClass = "mt-2 w-full rounded-sm border border-[#d2cec2] bg-white px-3 py-3 text-sm outline-none focus:border-[#a13224]";
+const fieldClass = "mt-2 w-full rounded-sm border border-[#d2cec2] bg-white px-3 py-3 text-sm outline-none focus:border-[#ef252c]";
 
 export function SubmissionForm() {
   const [message, setMessage] = useState("");
@@ -44,10 +44,10 @@ export function SubmissionForm() {
         <label className="block text-sm font-semibold">Your name <span className="font-normal text-[#77746d]">(optional)</span><input name="contactName" maxLength={120} className={fieldClass} autoComplete="name" /></label>
         <label className="block text-sm font-semibold">Email for follow-up <span className="font-normal text-[#77746d]">(optional)</span><input name="contactEmail" type="email" maxLength={254} className={fieldClass} autoComplete="email" /></label>
       </div>
-      <label className="flex items-start gap-3 text-sm leading-6 text-[#55534c]"><input type="checkbox" name="aiAssisted" className="mt-1 accent-[#a13224]" />I used AI tools to help prepare this submission.</label>
+      <label className="flex items-start gap-3 text-sm leading-6 text-[#aab3c1]"><input type="checkbox" name="aiAssisted" className="mt-1 accent-[#ef252c]" />I used AI tools to help prepare this submission.</label>
       <label aria-hidden="true" className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden">Leave this field empty<input tabIndex={-1} autoComplete="off" name="website" /></label>
       <p className="text-xs leading-5 text-[#77746d]">Submissions go to editors for review. They are not published automatically. We may contact you if you leave an email.</p>
-      <button disabled={sending} className="bg-[#a13224] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#81251b] disabled:opacity-60">{sending ? "Sending…" : "Send to the newsroom"}</button>
+      <button disabled={sending} className="bg-[#ef252c] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#bd1c24] disabled:opacity-60">{sending ? "Sending…" : "Send to the newsroom"}</button>
       {message && <p role="status" aria-live="polite" className="text-sm font-medium">{message}</p>}
     </form>
   );

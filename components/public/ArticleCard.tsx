@@ -40,16 +40,16 @@ export function ArticleCard({ article, featured = false }: { article: ArticleCar
           <img src={imageUrl} alt={article.imageCaption || ""} className={`w-full object-cover ${featured ? "aspect-[16/9]" : "aspect-[3/2]"}`} />
         </Link>
       )}
-      <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#a13224]">
-        {article.isBreaking && <span className="bg-[#a13224] px-2 py-1 text-white">Breaking</span>}
+      <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[#ef252c]">
+        {article.isBreaking && <span className="bg-[#ef252c] px-2 py-1 text-white">Breaking</span>}
         <span>{categoryLabel(article.category)}</span>
       </div>
       <h2 className={`mt-2 font-serif font-bold leading-[1.08] tracking-[-0.025em] ${featured ? "text-4xl sm:text-5xl" : "text-2xl"}`}>
-        <Link href={`/news/${article.slug}`} className="hover:text-[#a13224]">{article.title}</Link>
+        <Link href={`/news/${article.slug}`} className="hover:text-[#ef252c]">{article.title}</Link>
       </h2>
-      {article.subtitle && <p className={`${featured ? "text-xl" : "text-base"} mt-3 font-medium leading-snug text-[#55534c]`}>{article.subtitle}</p>}
-      {!article.subtitle && article.summary && <p className="mt-3 leading-6 text-[#55534c]">{article.summary}</p>}
-      <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#68665e]">
+      {article.subtitle && <p className={`${featured ? "text-xl" : "text-base"} mt-3 font-medium leading-snug text-[#aab3c1]`}>{article.subtitle}</p>}
+      {!article.subtitle && article.summary && <p className="mt-3 leading-6 text-[#aab3c1]">{article.summary}</p>}
+      <div className="mt-4 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#7c8798]">
         <span>{article.bylineAgentName ? `Counter Culture News · ${article.bylineAgentName}` : "Counter Culture News Staff"}</span>
         {article.publishedAt && <time dateTime={article.publishedAt.toISOString()}>{new Intl.DateTimeFormat("en-US", { dateStyle: "medium" }).format(article.publishedAt)}</time>}
         {article.readingTimeMin && <span>{article.readingTimeMin} min read</span>}

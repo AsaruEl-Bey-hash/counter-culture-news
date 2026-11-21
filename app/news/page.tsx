@@ -32,13 +32,13 @@ export default async function NewsPage({ searchParams }: Props) {
   }) : [];
 
   return (
-    <div className="min-h-screen bg-[#f4f1e9] text-[#1b1b19]">
+    <div className="min-h-screen bg-[#080b11] text-[#e7e9ec]">
       <PublicHeader />
       <main className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
-        <div className="mb-8 border-b-2 border-[#1b1b19] pb-5">
-          <Link href="/" className="text-xs font-bold uppercase tracking-[0.16em] text-[#a13224]">Counter Culture News</Link>
+        <div className="mb-8 border-b-2 border-[#e7e9ec] pb-5">
+          <Link href="/" className="text-xs font-bold uppercase tracking-[0.16em] text-[#ef252c]">Counter Culture News</Link>
           <h1 className="mt-2 font-serif text-4xl font-black">{category ? category.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : "Latest reporting"}</h1>
-          <p className="mt-2 text-sm text-[#68665e]">Published stories from our newsroom</p>
+          <p className="mt-2 text-sm text-[#7c8798]">Published stories from our newsroom</p>
         </div>
         {articles.length ? (
           <div className="grid gap-x-7 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
@@ -47,8 +47,8 @@ export default async function NewsPage({ searchParams }: Props) {
         ) : (
           <section className="py-16 text-center">
             <h2 className="font-serif text-2xl font-bold">No published stories in this section yet.</h2>
-            <p className="mt-2 text-[#68665e]">Stories appear here after editorial approval and publication.</p>
-            {category && <Link href="/news" className="mt-5 inline-block font-bold text-[#a13224]">Browse all stories →</Link>}
+            <p className="mt-2 text-[#7c8798]">Stories appear here after editorial approval and publication.</p>
+            {category && <Link href="/news" className="mt-5 inline-block font-bold text-[#ef252c]">Browse all stories →</Link>}
           </section>
         )}
       </main>

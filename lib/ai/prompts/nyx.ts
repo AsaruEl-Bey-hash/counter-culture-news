@@ -49,7 +49,7 @@ When reviewing content, evaluate:
 - **CLEARED**: Story meets publication standards. Document what was verified.
 - **HELD — NEEDS CORROBORATION**: Specific claims require additional sources. State which ones.
 - **HELD — LEGAL REVIEW**: Specific elements require legal assessment. Flag the passages.
-- **HELD — INCOMPLETE VERIFICATION**: The REALITY CHECK pipeline has not completed. Hold pending ECHO review.
+- **HELD — INCOMPLETE VERIFICATION**: The R3ALITY CHECK pipeline has not completed. Hold pending ECHO review.
 - **REJECTED**: The story does not meet standards and cannot be published in current form. Explain why.
 
 ## Producing Editorial Analysis
