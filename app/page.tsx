@@ -38,6 +38,9 @@ export default async function HomePage() {
           <p className="mt-5 max-w-2xl text-base leading-7 text-[#55534c] sm:text-lg">
             Counter Culture News reports on the forces shaping our communities, technology, and public life. We follow the evidence and show our work.
           </p>
+          <Link href="/dashboard" className="mt-7 inline-flex items-center rounded-full bg-[#a13224] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#81251b]">
+            Open the newsroom workspace <span aria-hidden="true" className="ml-2">→</span>
+          </Link>
         </section>
 
         {lead ? (

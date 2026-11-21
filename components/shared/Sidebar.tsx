@@ -48,6 +48,11 @@ const navItems = [
 
 const secondaryNavItems = [
   {
+    label: "Public Site",
+    href: "/",
+    icon: "↗",
+  },
+  {
     label: "Source Manager",
     href: "/sources",
     icon: "⊕",

@@ -5,6 +5,7 @@ const links = [
   ["Investigations", "/news?category=RESEARCH"],
   ["About", "/about"],
   ["Submit a tip", "/submit"],
+  ["Newsroom", "/dashboard"],
 ];
 
 export function PublicHeader() {
@@ -16,7 +17,7 @@ export function PublicHeader() {
           <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.32em] text-[#a13224]">News · Independent by design</span>
         </Link>
         <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-semibold text-[#373630]">
-          {links.map(([label, href]) => <Link key={label} href={href} className="hover:text-[#a13224]">{label}</Link>)}
+          {links.map(([label, href]) => <Link key={label} href={href} className={href === "/dashboard" ? "rounded-full bg-[#a13224] px-4 py-2 text-white transition hover:bg-[#81251b]" : "hover:text-[#a13224]"}>{label}</Link>)}
         </nav>
       </div>
     </header>
