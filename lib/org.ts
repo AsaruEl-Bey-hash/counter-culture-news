@@ -14,6 +14,7 @@
  */
 
 import { db } from "@/lib/db";
+import { AUTH_DISABLED } from "@/lib/auth-mode";
 import type { OrgRole } from "@prisma/client";
 
 /** Slug of the seeded newsroom organization. */
@@ -35,11 +36,30 @@ export async function getActiveMembership(
 
   if (preferred) return preferred;
 
-  return db.organizationMember.findFirst({
+  const oldest = await db.organizationMember.findFirst({
     where: { userId },
     select: { organizationId: true, role: true },
     orderBy: { createdAt: "asc" },
   });
+
+  if (oldest) return oldest;
+
+  // Demo mode may run before any user exists — fall back to the seeded
+  // newsroom organization so the app still renders.
+  if (AUTH_DISABLED) {
+    const org =
+      (await db.organization.findFirst({
+        where: { slug: preferredSlug },
+        select: { id: true },
+      })) ??
+      (await db.organization.findFirst({ select: { id: true } }));
+
+    if (org) {
+      return { organizationId: org.id, role: "OWNER" };
+    }
+  }
+
+  return null;
 }
 
 export async function getActiveOrgId(userId: string): Promise<string | null> {

@@ -89,6 +89,22 @@ to `/login`.
 | Editor-in-Chief | `/eic/**` | Signed in **and** OWNER of the newsroom org |
 | Login / Register | `/login`, `/register` | Public |
 
+## Demo mode — skip the login screen
+
+To browse the whole app without signing in, add this to `.env.local` and
+restart the dev server:
+
+```bash
+AUTH_DISABLED="true"
+```
+
+Every page and API then runs as the seeded Editor-in-Chief user, `/login`
+and `/register` redirect to `/dashboard`, and the top bar shows a
+**Demo mode** badge. Remove the line (or set it to `"false"`) to restore the
+normal login flow.
+
+> Never enable `AUTH_DISABLED` on a public deployment.
+
 ## Auth architecture
 
 - `proxy.ts` — route protection (Next.js 16 replacement for middleware).
