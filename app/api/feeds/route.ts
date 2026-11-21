@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getActiveMembership } from "@/lib/org";
 
 // GET /api/feeds — paginated feed items with filters
 export async function GET(req: NextRequest) {
@@ -8,10 +9,7 @@ export async function GET(req: NextRequest) {
   if (!session?.user?.id)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const membership = await db.organizationMember.findFirst({
-    where: { userId: session.user.id },
-    select: { organizationId: true },
-  });
+  const membership = await getActiveMembership(session.user.id);
   if (!membership)
     return NextResponse.json({ error: "No organization" }, { status: 404 });
 

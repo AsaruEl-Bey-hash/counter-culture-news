@@ -8,7 +8,14 @@ import Link from "next/link";
 export default function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get("callbackUrl") ?? "/dashboard";
+
+  // Only ever redirect to an in-app path — never to an external URL.
+  const requestedCallback = searchParams.get("callbackUrl");
+  const callbackUrl =
+    requestedCallback?.startsWith("/") && !requestedCallback.startsWith("//")
+      ? requestedCallback
+      : "/dashboard";
+  const justRegistered = searchParams.get("registered") === "1";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -25,14 +32,18 @@ export default function LoginForm() {
         email,
         password,
         redirect: false,
+        redirectTo: callbackUrl,
       });
 
       if (result?.error) {
         setError("Invalid email or password.");
-      } else {
-        router.push(callbackUrl);
-        router.refresh();
+        return;
       }
+
+      router.replace(callbackUrl);
+      router.refresh();
+    } catch {
+      setError("Could not reach the server. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -48,8 +59,17 @@ export default function LoginForm() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        {justRegistered && !error && (
+          <div className="bg-emerald-950 border border-emerald-800 text-emerald-300 text-sm rounded-lg px-4 py-3">
+            Account created. Sign in to continue.
+          </div>
+        )}
+
         {error && (
-          <div className="bg-red-950 border border-red-800 text-red-300 text-sm rounded-lg px-4 py-3">
+          <div
+            role="alert"
+            className="bg-red-950 border border-red-800 text-red-300 text-sm rounded-lg px-4 py-3"
+          >
             {error}
           </div>
         )}
@@ -66,6 +86,7 @@ export default function LoginForm() {
             type="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            disabled={loading}
             required
             autoComplete="email"
             className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5 text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
@@ -85,6 +106,7 @@ export default function LoginForm() {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            disabled={loading}
             required
             autoComplete="current-password"
             className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2.5 text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"

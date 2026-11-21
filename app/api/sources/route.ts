@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getActiveOrgId as getOrgId } from "@/lib/org";
 import { z } from "zod";
 
 const CreateSourceSchema = z.object({
@@ -51,15 +52,6 @@ const CreateSourceSchema = z.object({
   rateLimit: z.string().max(200).nullable().optional(),
   notes: z.string().max(2000).nullable().optional(),
 });
-
-async function getOrgId(userId: string): Promise<string | null> {
-  const membership = await db.organizationMember.findFirst({
-    where: { userId },
-    select: { organizationId: true },
-    orderBy: { createdAt: "asc" },
-  });
-  return membership?.organizationId ?? null;
-}
 
 // GET /api/sources — list all sources for the user's org
 export async function GET(req: NextRequest) {

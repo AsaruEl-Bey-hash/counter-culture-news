@@ -1,15 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-
-async function getOrgId(userId: string): Promise<string | null> {
-  const m = await db.organizationMember.findFirst({
-    where: { userId },
-    select: { organizationId: true },
-    orderBy: { createdAt: "asc" },
-  });
-  return m?.organizationId ?? null;
-}
+import { getActiveOrgId as getOrgId } from "@/lib/org";
 
 // GET /api/reality-check/[id] — fetch a single evidence item with sources
 export async function GET(

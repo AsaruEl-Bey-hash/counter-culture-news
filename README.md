@@ -1,36 +1,122 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# REBEL RELAY — Counter Culture News
 
-## Getting Started
+AI-assisted newsroom for **Counter Culture News**. Six specialized agents
+(TERRA, GHOST, ROOT, ECHO, ORACLE, NYX) research, verify, draft, and edit
+stories inside a single workspace, with a separate Editor-in-Chief command
+center.
 
-First, run the development server:
+## Stack
+
+- **Next.js 16** (App Router, `proxy.ts` instead of `middleware.ts`)
+- **React 19** + **Tailwind CSS 4**
+- **Auth.js v5** (NextAuth) with Credentials + JWT sessions
+- **Prisma 6** + **Neon PostgreSQL** (serverless HTTP adapter)
+- **Vercel AI SDK** + OpenAI
+- **ElevenLabs** for agent voice playback
+
+## Getting started
+
+### 1. Install dependencies
+
+```bash
+npm install
+```
+
+### 2. Configure environment
+
+```bash
+cp .env.example .env.local
+```
+
+Fill in the required values:
+
+| Variable | Required | Notes |
+| --- | --- | --- |
+| `DATABASE_URL` | yes | Neon/Supabase/local PostgreSQL connection string |
+| `AUTH_SECRET` | yes | `openssl rand -base64 32` |
+| `NEXTAUTH_URL` | yes | `http://localhost:3000` in development |
+| `OPENAI_API_KEY` | yes | Agent chat, drafting, and Reality Check |
+| `ELEVENLABS_API_KEY` | no | Voice playback in the Meeting Room |
+
+`AUTH_SECRET` is the current Auth.js name; `NEXTAUTH_SECRET` also works.
+
+### 3. Set up the database
+
+```bash
+npm run db:generate
+npm run db:push
+npm run db:seed
+```
+
+The seed creates the **Counter Culture News** organization, the six agents,
+the source registry, and sample articles. All sources start `DISCONNECTED`
+and must be tested/enabled from the Source Manager.
+
+To also create an admin during seeding, set `SEED_ADMIN_EMAIL` and
+`SEED_ADMIN_PASSWORD` in `.env.local` before running `npm run db:seed`.
+
+### 4. Create your login
+
+If you already registered but don't know the password — or want a known
+account — set/reset one from the command line:
+
+```bash
+npm run user:password -- eic@rebelrelay.local "your-strong-password"
+```
+
+This creates the user if needed and makes them an **OWNER** of the
+`counter-culture-news` organization. You can also create an account at
+`/register`.
+
+### 5. Run the app
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). You will be redirected
+to `/login`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Routes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Area | Path | Access |
+| --- | --- | --- |
+| Dashboard | `/dashboard` | Signed in |
+| Agents | `/agents` | Signed in |
+| Sources / Feeds | `/sources`, `/streams` | Signed in |
+| Reality Check | `/reality-check` | Signed in |
+| Stories / Tech / Teams / Tasks | `/stories`, `/tech`, `/teams`, `/tasks` | Signed in |
+| Editor-in-Chief | `/eic/**` | Signed in **and** OWNER of the newsroom org |
+| Login / Register | `/login`, `/register` | Public |
 
-## Learn More
+## Auth architecture
 
-To learn more about Next.js, take a look at the following resources:
+- `proxy.ts` — route protection (Next.js 16 replacement for middleware).
+  Imports only `lib/auth.config.ts`, so it never bundles Prisma or bcrypt.
+- `lib/auth.ts` — full Auth.js setup with the Prisma adapter and Credentials
+  provider (bcrypt password check).
+- `lib/org.ts` — single source of truth for resolving a user's active
+  organization. It prefers the `counter-culture-news` workspace, then falls
+  back to the user's oldest membership.
+- `lib/eic/auth.ts` — server-side OWNER guard for EIC pages and APIs.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Production build |
+| `npm run lint` | ESLint |
+| `npm run db:generate` | Generate the Prisma client |
+| `npm run db:push` | Push the schema to the database |
+| `npm run db:seed` | Seed org, agents, sources, articles |
+| `npm run db:studio` | Open Prisma Studio |
+| `npm run user:password -- <email> "<password>"` | Set/reset a login and grant OWNER |
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Push the repo and import it into Vercel.
+2. Add the environment variables above (`NEXTAUTH_URL` = your production URL).
+3. Run `npm run db:push` (and optionally `npm run db:seed`) against the
+   production database.
+4. `vercel.json` schedules feed ingestion daily at 06:00 UTC.

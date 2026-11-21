@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getActiveMembership } from "@/lib/org";
 
 // POST /api/sources/[id]/test — test the connection for a source
 // Attempts to fetch from feedUrl (or url as fallback), returns result without
@@ -16,10 +17,7 @@ export async function POST(
   const { id } = await params;
 
   // Verify ownership
-  const membership = await db.organizationMember.findFirst({
-    where: { userId: session.user.id },
-    select: { organizationId: true },
-  });
+  const membership = await getActiveMembership(session.user.id);
   if (!membership)
     return NextResponse.json({ error: "No organization" }, { status: 404 });
 

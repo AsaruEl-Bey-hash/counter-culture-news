@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getActiveOrgId as getOrgId } from "@/lib/org";
 import { z } from "zod";
 
 const CreateEvidenceSchema = z.object({
@@ -10,15 +11,6 @@ const CreateEvidenceSchema = z.object({
   mediaUrl: z.string().url().optional().nullable(),
   mediaType: z.enum(["image", "audio", "video"]).optional().nullable(),
 });
-
-async function getOrgId(userId: string): Promise<string | null> {
-  const m = await db.organizationMember.findFirst({
-    where: { userId },
-    select: { organizationId: true },
-    orderBy: { createdAt: "asc" },
-  });
-  return m?.organizationId ?? null;
-}
 
 // GET /api/reality-check — list evidence items for the org
 export async function GET(req: NextRequest) {

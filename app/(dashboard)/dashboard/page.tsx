@@ -1,17 +1,14 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { getActiveMembership } from "@/lib/org";
 import Link from "next/link";
 
 export default async function DashboardPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
 
-  const membership = await db.organizationMember.findFirst({
-    where: { userId: session.user.id },
-    select: { organizationId: true },
-    orderBy: { createdAt: "asc" },
-  });
+  const membership = await getActiveMembership(session.user.id);
 
   const orgId = membership?.organizationId;
 

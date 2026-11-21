@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getActiveMembership } from "@/lib/org";
 import { z } from "zod";
 
 const UpdateSourceSchema = z.object({
@@ -17,10 +18,7 @@ const UpdateSourceSchema = z.object({
 });
 
 async function getSourceForUser(sourceId: string, userId: string) {
-  const membership = await db.organizationMember.findFirst({
-    where: { userId },
-    select: { organizationId: true },
-  });
+  const membership = await getActiveMembership(userId);
   if (!membership) return null;
 
   return db.source.findFirst({

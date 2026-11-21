@@ -1,6 +1,7 @@
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { getActiveMembership } from "@/lib/org";
 import { AgentChat } from "./AgentChat";
 
 const ELEMENT_COLORS: Record<string, { accent: string; bg: string; border: string; accentHex: string }> = {
@@ -20,10 +21,7 @@ export default async function AgentsPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
 
-  const membership = await db.organizationMember.findFirst({
-    where: { userId: session.user.id },
-    select: { organizationId: true },
-  });
+  const membership = await getActiveMembership(session.user.id);
 
   const agents = membership
     ? await db.agent.findMany({
