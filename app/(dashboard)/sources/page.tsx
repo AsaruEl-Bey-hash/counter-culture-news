@@ -51,6 +51,15 @@ const STATUS_DOT: Record<SourceStatus, string> = {
   UNAVAILABLE: "bg-red-500",
 };
 
+const STARTER_FEEDS = [
+  { name: "BBC World News", slug: "bbc-world", url: "https://www.bbc.com/news", feedUrl: "https://feeds.bbci.co.uk/news/world/rss.xml", category: "WORLD", priority: 8, regions: ["GLOBAL"] },
+  { name: "NPR News", slug: "npr-news", url: "https://www.npr.org/sections/news/", feedUrl: "https://feeds.npr.org/1001/rss.xml", category: "NEWS", priority: 8, regions: ["UNITED STATES"] },
+  { name: "Democracy Now!", slug: "democracy-now", url: "https://www.democracynow.org/", feedUrl: "https://www.democracynow.org/democracynow.rss", category: "INDEPENDENT_MEDIA", priority: 8, regions: ["UNITED STATES", "GLOBAL"] },
+  { name: "ProPublica", slug: "propublica", url: "https://www.propublica.org/", feedUrl: "https://www.propublica.org/feeds/propublica/main", category: "RESEARCH", priority: 9, regions: ["UNITED STATES"] },
+  { name: "The Guardian · World", slug: "guardian-world", url: "https://www.theguardian.com/world", feedUrl: "https://www.theguardian.com/world/rss", category: "WORLD", priority: 7, regions: ["GLOBAL"] },
+  { name: "BleepingComputer", slug: "bleeping-computer", url: "https://www.bleepingcomputer.com/", feedUrl: "https://www.bleepingcomputer.com/feed/", category: "CYBERSECURITY", priority: 7, regions: ["GLOBAL"] },
+] as const;
+
 function StatusBadge({ status }: { status: SourceStatus }) {
   return (
     <span
@@ -87,6 +96,8 @@ export default function SourcesPage() {
   const [youtubeCategory, setYoutubeCategory] = useState("SOCIAL_MEDIA");
   const [youtubeMessage, setYoutubeMessage] = useState<string | null>(null);
   const [youtubeSaving, setYoutubeSaving] = useState(false);
+  const [starterMessage, setStarterMessage] = useState<string | null>(null);
+  const [installingStarters, setInstallingStarters] = useState(false);
 
   const loadSources = useCallback(async () => {
     setLoading(true);
@@ -178,6 +189,75 @@ export default function SourcesPage() {
     } finally { setYoutubeSaving(false); }
   }
 
+  async function addStarterFeeds() {
+    setInstallingStarters(true);
+    setStarterMessage("Adding and checking the six publisher feeds…");
+    const added: string[] = [];
+    const failed: string[] = [];
+    let imported = 0;
+
+    try {
+      for (const feed of STARTER_FEEDS) {
+        const alreadyAdded = sources.find((source) => source.slug === feed.slug);
+        let sourceId = alreadyAdded?.id;
+        if (!sourceId) {
+          const createResponse = await fetch("/api/sources", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ...feed, connectionType: "RSS", refreshIntervalMin: 30, notes: "Starter publisher feed. Original links are preserved; feed items remain unverified until reviewed." }),
+          });
+          const createPayload = await createResponse.json();
+          if (!createResponse.ok || !createPayload.source?.id) {
+            failed.push(feed.name);
+            continue;
+          }
+          sourceId = createPayload.source.id as string;
+        }
+
+        const testResponse = await fetch(`/api/sources/${sourceId}/test`, { method: "POST" });
+        const testPayload = await testResponse.json();
+        if (!testResponse.ok || !testPayload.success) {
+          failed.push(feed.name);
+          continue;
+        }
+
+        const enableResponse = await fetch(`/api/sources/${sourceId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ isEnabled: true }),
+        });
+        if (!enableResponse.ok) {
+          failed.push(feed.name);
+          continue;
+        }
+
+        const ingestResponse = await fetch(`/api/sources/${sourceId}/ingest`, { method: "POST" });
+        const ingestPayload = await ingestResponse.json();
+        const ingestResult = ingestPayload.result as { success?: boolean; newItems?: number } | undefined;
+        if (!ingestResponse.ok || !ingestResult?.success) {
+          await fetch(`/api/sources/${sourceId}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ isEnabled: false }),
+          });
+          failed.push(feed.name);
+          continue;
+        }
+
+        added.push(feed.name);
+        imported += ingestResult.newItems ?? 0;
+      }
+
+      await loadSources();
+      setStarterMessage(`${added.length} of 6 feeds connected · ${imported} new headlines imported${failed.length ? ` · Needs review: ${failed.join(", ")}` : ""}.`);
+    } catch (caught) {
+      setStarterMessage(caught instanceof Error ? caught.message : "Could not finish connecting the starter feeds.");
+      await loadSources();
+    } finally {
+      setInstallingStarters(false);
+    }
+  }
+
   const categories = ["all", ...Array.from(new Set(sources.map((s) => s.category))).sort()];
 
   const statusOrder: SourceStatus[] = ["LIVE", "CONNECTED", "DEGRADED", "DISCONNECTED", "DEMO", "UNAVAILABLE"];
@@ -226,6 +306,20 @@ export default function SourcesPage() {
           <button disabled={youtubeSaving} className="self-end border border-red-500 bg-red-600 px-4 py-2 text-xs font-black uppercase text-white hover:bg-red-500 disabled:opacity-50">{youtubeSaving ? "Saving…" : "Add channel"}</button>
         </form>
         {youtubeMessage && <p role="status" className="mt-3 border-l-2 border-cyan-400 pl-3 text-xs leading-5 text-cyan-100">{youtubeMessage}</p>}
+      </section>
+
+      <section className="mb-6 rounded-xl border border-cyan-900/70 bg-[#07131a] p-4 sm:p-5" aria-labelledby="starter-feeds-title">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[.18em] text-cyan-300">SIGNAL DESK · STARTER SOURCES</p>
+            <h2 id="starter-feeds-title" className="mt-1 text-lg font-black text-white">Connect six news feeds</h2>
+            <p className="mt-1 max-w-3xl text-xs leading-5 text-gray-400">BBC World, NPR, Democracy Now!, ProPublica, The Guardian World, and BleepingComputer. Each feed is tested before it is enabled; headlines keep their publisher links and stay marked unverified until reviewed.</p>
+          </div>
+          <button type="button" onClick={addStarterFeeds} disabled={installingStarters} className="border border-cyan-400/60 bg-cyan-300 px-4 py-2 text-xs font-black uppercase text-[#07131a] hover:bg-cyan-200 disabled:cursor-wait disabled:opacity-50">
+            {installingStarters ? "Connecting feeds…" : "Add 6 news feeds"}
+          </button>
+        </div>
+        {starterMessage && <p role="status" className="mt-3 border-l-2 border-cyan-400 pl-3 text-xs leading-5 text-cyan-100">{starterMessage}</p>}
       </section>
 
       {/* Stats row */}

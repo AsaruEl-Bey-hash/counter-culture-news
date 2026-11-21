@@ -36,6 +36,19 @@ const parser = new Parser({
   },
 });
 
+function asText(value: unknown): string | null {
+  if (typeof value === "string") return value.trim() || null;
+  if (typeof value === "number" || typeof value === "bigint") return String(value);
+  if (value && typeof value === "object") {
+    const record = value as Record<string, unknown>;
+    for (const key of ["#text", "_", "name", "title", "url", "href", "value"]) {
+      const candidate = asText(record[key]);
+      if (candidate) return candidate;
+    }
+  }
+  return null;
+}
+
 export type IngestResult = {
   sourceId: string;
   sourceName: string;
@@ -94,8 +107,8 @@ export async function ingestSource(sourceId: string): Promise<IngestResult> {
     let skipped = 0;
 
     for (const item of filteredItems.slice(0, 50)) { // cap at 50 per fetch
-      const externalId = item.guid ?? item.link ?? (item as unknown as { id?: string }).id ?? null;
-      const originalUrl = item.link ?? item.guid ?? null;
+      const externalId = asText(item.guid) ?? asText(item.link) ?? asText((item as unknown as { id?: unknown }).id);
+      const originalUrl = asText(item.link) ?? asText(item.guid);
 
       // Skip items without a URL — we cannot preserve attribution without one
       if (!originalUrl) {
@@ -131,35 +144,31 @@ export async function ingestSource(sourceId: string): Promise<IngestResult> {
       // Extract publisher
       const publisher =
         item.creator ??
-        (anyItem.dcCreator as string | undefined) ??
+        anyItem.dcCreator ??
         feed.title ??
         source.name;
 
       // Extract image
-      const imageUrl =
-        (anyItem.mediaThumbnail as string | undefined) ??
-        (anyItem.mediaContent as string | undefined) ??
-        null;
+      const imageUrl = asText(anyItem.mediaThumbnail) ?? asText(anyItem.mediaContent);
 
       // Categories from feed
-      const categories =
-        item.categories?.filter(Boolean).slice(0, 10) ?? [];
+      const categories = item.categories?.map(asText).filter((value): value is string => Boolean(value)).slice(0, 10) ?? [];
+      const publisherText = asText(publisher) ?? source.name;
+      const authorText = asText(item.creator) ?? asText(anyItem.dcCreator);
 
       const data: Prisma.FeedItemCreateInput = {
         externalId: externalId ?? undefined,
-        title: (item.title ?? "Untitled").slice(0, 500),
+        title: (asText(item.title) ?? "Untitled").slice(0, 500),
         excerpt: item.contentSnippet
           ? item.contentSnippet.slice(0, 1000)
           : null,
         originalUrl,
-        publisher: String(publisher).slice(0, 200),
-        author: item.creator
-          ? String(item.creator).slice(0, 200)
-          : null,
+        publisher: publisherText.slice(0, 200),
+        author: authorText?.slice(0, 200) ?? null,
         publishedAt,
-        imageUrl: imageUrl ? String(imageUrl).slice(0, 2000) : null,
+        imageUrl: imageUrl?.slice(0, 2000) ?? null,
         categories,
-        language: source.languages[0] ?? "en",
+        language: asText(source.languages[0]) ?? "en",
         isAiSummary: false,
         verificationStatus: "UNVERIFIED",
         unknownSource: !publisher,
