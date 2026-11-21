@@ -1,6 +1,6 @@
-# REBEL RELAY — Counter Culture News
+# Counter Culture News — REBEL RELAY
 
-AI-assisted newsroom for **Counter Culture News**. Six specialized agents
+Independent media publication and AI-assisted newsroom for **Counter Culture News**. Six specialized agents
 (TERRA, GHOST, ROOT, ECHO, ORACLE, NYX) research, verify, draft, and edit
 stories inside a single workspace, with a separate Editor-in-Chief command
 center.
@@ -52,6 +52,9 @@ The seed creates the **Counter Culture News** organization, the six agents,
 the source registry, and sample articles. All sources start `DISCONNECTED`
 and must be tested/enabled from the Source Manager.
 
+After pulling schema changes, run `npm run db:push` against the target database
+before deploying. This adds the private public-submission review tables.
+
 To also create an admin during seeding, set `SEED_ADMIN_EMAIL` and
 `SEED_ADMIN_PASSWORD` in `.env.local` before running `npm run db:seed`.
 
@@ -81,12 +84,16 @@ to `/login`.
 
 | Area | Path | Access |
 | --- | --- | --- |
+| Public homepage | `/` | Public |
+| Published reporting | `/news`, `/news/[slug]` | Public; published articles only |
+| About | `/about` | Public |
+| Citizen journalism intake | `/submit` | Public; reviewed privately by editors |
 | Dashboard | `/dashboard` | Signed in |
 | Agents | `/agents` | Signed in |
 | Sources / Feeds | `/sources`, `/streams` | Signed in |
 | Reality Check | `/reality-check` | Signed in |
 | Stories / Tech / Teams / Tasks | `/stories`, `/tech`, `/teams`, `/tasks` | Signed in |
-| Editor-in-Chief | `/eic/**` | Signed in **and** OWNER of the newsroom org |
+| Editor-in-Chief | `/eic/**` | Signed in **and** OWNER of the newsroom org; includes private public-submission review queue |
 | Login / Register | `/login`, `/register` | Public |
 
 ## Demo mode — skip the login screen

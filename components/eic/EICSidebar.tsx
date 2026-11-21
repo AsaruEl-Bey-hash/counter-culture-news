@@ -7,6 +7,7 @@ const navItems = [
   { label: "Command Center", href: "/eic",             icon: "▦", exact: true },
   { label: "Meeting Room",   href: "/eic/meeting",     icon: "◈" },
   { label: "Story Editor",   href: "/eic/stories",     icon: "◉" },
+  { label: "Community Tips", href: "/eic/submissions", icon: "✳" },
   { label: "Investigations", href: "/eic/investigations", icon: "⟁" },
   { label: "Agent Management", href: "/eic/agents",    icon: "⬡" },
   { label: "Editorial Direction", href: "/eic/editorial", icon: "◎" },

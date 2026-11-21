@@ -2,7 +2,8 @@ import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getActiveMembership } from "@/lib/org";
-import { AgentChat } from "./AgentChat";
+import { getAgentConfig } from "@/lib/ai/agentConfig";
+import { AgentChat } from "@/components/agents/AgentChat";
 
 const ELEMENT_COLORS: Record<string, { accent: string; bg: string; border: string; accentHex: string }> = {
   Earth:        { accent: "text-green-400",  bg: "bg-green-950/30",  border: "border-green-800/40",  accentHex: "#22c55e" },
@@ -11,10 +12,6 @@ const ELEMENT_COLORS: Record<string, { accent: string; bg: string; border: strin
   Water:        { accent: "text-cyan-400",   bg: "bg-cyan-950/30",   border: "border-cyan-800/40",   accentHex: "#06b6d4" },
   Mind:         { accent: "text-purple-400", bg: "bg-purple-950/30", border: "border-purple-800/40", accentHex: "#a855f7" },
   "Air/Shadow": { accent: "text-yellow-400", bg: "bg-yellow-950/30", border: "border-yellow-800/40", accentHex: "#eab308" },
-};
-
-const AGENT_ICONS: Record<string, string> = {
-  terra: "🌍", ghost: "🔥", root: "⚡", echo: "💧", oracle: "🔮", nyx: "🌑",
 };
 
 export default async function AgentsPage() {
@@ -38,19 +35,17 @@ export default async function AgentsPage() {
   const hasOpenAI = !!process.env.OPENAI_API_KEY;
 
   return (
-    <div className="h-full flex flex-col">
-      <div className="flex items-center justify-between gap-4 mb-5 flex-shrink-0">
+    <div className="flex h-full min-h-0 flex-col gap-5">
+      <div className="flex flex-wrap items-end justify-between gap-4 flex-shrink-0">
         <div>
-          <h1 className="text-2xl font-bold text-white">Agents</h1>
-          <p className="text-gray-400 text-sm mt-0.5">
-            {agents.length} AI correspondents — REBEL RELAY newsroom
-          </p>
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.24em] text-emerald-400">REBEL RELAY / Intelligence Desk</p>
+          <h1 className="font-serif text-3xl font-bold tracking-tight text-white sm:text-4xl">Meet the newsroom</h1>
+          <p className="mt-1 text-sm text-gray-400">Six distinct specialists. One evidence-first editorial standard.</p>
         </div>
-        {!hasOpenAI && (
-          <div className="text-xs text-yellow-400 bg-yellow-950/40 border border-yellow-800/50 px-3 py-2 rounded-lg">
-            ⚠ Add <code className="font-mono">OPENAI_API_KEY</code> to .env.local to enable chat
-          </div>
-        )}
+        <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-2 text-xs text-gray-300">
+          <span className="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_12px_#34d399]" />
+          {agents.length} specialists available
+        </div>
       </div>
 
       {agents.length === 0 ? (
@@ -68,13 +63,20 @@ export default async function AgentsPage() {
         <AgentChat
           agents={agents.map((a) => ({
             ...a,
-            icon: AGENT_ICONS[a.slug] ?? "◈",
+            icon: "◈",
+            codename: getAgentConfig(a.slug)?.codename ?? "Newsroom specialist",
+            specialty: getAgentConfig(a.slug)?.specialty ?? a.role ?? "Newsroom specialist",
+            voiceName: getAgentConfig(a.slug)?.voiceName ?? null,
+            voiceCharacter: getAgentConfig(a.slug)?.voiceCharacter ?? "Voice profile not configured",
+            voiceId: getAgentConfig(a.slug)?.voiceId ?? null,
             colors: ELEMENT_COLORS[a.element ?? ""] ?? {
               accent: "text-gray-400", bg: "bg-gray-900",
               border: "border-gray-800", accentHex: "#6b7280",
             },
           }))}
           hasOpenAI={hasOpenAI}
+          hasElevenLabs={!!process.env.ELEVENLABS_API_KEY}
+          canManageVoices={membership?.role === "OWNER"}
         />
       )}
     </div>

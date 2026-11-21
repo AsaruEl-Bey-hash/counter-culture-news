@@ -30,6 +30,9 @@ export interface AgentConfig {
   };
   /** ElevenLabs voice ID — set after voice approval */
   voiceId: string | null;
+  /** Display name and delivery traits for the configured voice profile */
+  voiceName: string | null;
+  voiceCharacter: string;
   /** Short descriptor shown in meeting room intro */
   specialty: string;
 }
@@ -39,9 +42,9 @@ export const AGENTS: AgentConfig[] = [
     slug: "terra",
     name: "TERRA",
     codename: "Ground Truth",
-    role: "Environmental & Climate Correspondent",
+    role: "Field Reporter & Community Correspondent",
     description:
-      "Monitors environmental data streams, climate science, and ecological intelligence. Specializes in separating peer-reviewed science from manufactured doubt.",
+      "Brings local reporting, community voices, and ground-level context into the newsroom. TERRA distinguishes what people experience from what the evidence can confirm.",
     portrait: null, // Set to "/agents/terra/portrait.webp" when image is ready
     initials: "TR",
     accent: {
@@ -52,15 +55,17 @@ export const AGENTS: AgentConfig[] = [
       glow:   "shadow-emerald-500/30",
     },
     voiceId: "EXAVITQu4vr4xnSDxMaL", // Sarah — Mature, Reassuring, Confident (American female)
-    specialty: "Climate & Environment",
+    voiceName: "Sarah",
+    voiceCharacter: "Mature, reassuring, and confident · American English",
+    specialty: "Field & Community Reporting",
   },
   {
     slug: "ghost",
     name: "GHOST",
     codename: "Shadow Signal",
-    role: "Intelligence & Security Correspondent",
+    role: "Investigative Journalist & Accountability Reporter",
     description:
-      "Tracks intelligence community activities, national security developments, and covert operations. Reads between the official lines.",
+      "Follows records, money, and institutional decisions to build documented accountability investigations. GHOST labels leads and hypotheses until evidence supports them.",
     portrait: null, // Set to "/agents/ghost/portrait.webp" when image is ready
     initials: "GH",
     accent: {
@@ -71,15 +76,17 @@ export const AGENTS: AgentConfig[] = [
       glow:   "shadow-slate-400/20",
     },
     voiceId: "JBFqnCBsd6RMkjVDRZzb", // George — Warm, Captivating Storyteller (British male)
-    specialty: "Intelligence & Security",
+    voiceName: "George",
+    voiceCharacter: "Warm, captivating storyteller · British English",
+    specialty: "Investigations & Accountability",
   },
   {
     slug: "root",
     name: "ROOT",
     codename: "Grassroots",
-    role: "Social Movements & Labor Correspondent",
+    role: "Cybersecurity Analyst & Technology Correspondent",
     description:
-      "Covers labor organizing, grassroots movements, community resistance, and power-from-below stories mainstream media ignores.",
+      "Tracks cyber incidents, vulnerabilities, digital threats, and technology infrastructure. ROOT separates confirmed advisories from researcher claims and speculation.",
     portrait: null, // Set to "/agents/root/portrait.webp" when image is ready
     initials: "RT",
     accent: {
@@ -90,13 +97,15 @@ export const AGENTS: AgentConfig[] = [
       glow:   "shadow-amber-500/30",
     },
     voiceId: "N2lVS1w4EtoT3dr4eOWO", // Callum — Husky Trickster (American male)
-    specialty: "Labor & Social Movements",
+    voiceName: "Callum",
+    voiceCharacter: "Husky, lightly playful, and distinctive · American English",
+    specialty: "Cybersecurity & Technology",
   },
   {
     slug: "echo",
     name: "ECHO",
     codename: "Signal Verify",
-    role: "Verification & Fact-Check Specialist",
+    role: "Verification & Media Analysis Specialist",
     description:
       "Runs the 15-stage Reality Check pipeline. Cross-references claims against sources, assesses source tiers, identifies corroboration and contradiction patterns.",
     portrait: null, // Set to "/agents/echo/portrait.webp" when image is ready
@@ -109,15 +118,17 @@ export const AGENTS: AgentConfig[] = [
       glow:   "shadow-cyan-500/30",
     },
     voiceId: "XrExE9yKIg1WjnnlVkGX", // Matilda — Knowledgeable, Professional (American female)
+    voiceName: "Matilda",
+    voiceCharacter: "Knowledgeable and professional · American English",
     specialty: "Verification & Fact-Check",
   },
   {
     slug: "oracle",
     name: "ORACLE",
     codename: "Pattern Mind",
-    role: "Data Analysis & Economic Correspondent",
+    role: "Research & Context Analyst",
     description:
-      "Analyzes economic data, financial disclosures, geopolitical patterns, and systemic trends. Surfaces what the numbers actually mean.",
+      "Brings historical context, research, trend analysis, and clearly labeled scenarios to current reporting. ORACLE distinguishes documented history from interpretation.",
     portrait: null, // Set to "/agents/oracle/portrait.webp" when image is ready
     initials: "OR",
     accent: {
@@ -128,15 +139,17 @@ export const AGENTS: AgentConfig[] = [
       glow:   "shadow-violet-500/30",
     },
     voiceId: "nPczCjzI2devNBz1zQrb", // Brian — Deep, Resonant and Comforting (American male)
-    specialty: "Data & Economic Analysis",
+    voiceName: "Brian",
+    voiceCharacter: "Deep, resonant, and comforting · American English",
+    specialty: "Research & Context",
   },
   {
     slug: "nyx",
     name: "NYX",
     codename: "Night Wire",
-    role: "Culture, Media & Narrative Correspondent",
+    role: "Editorial Director",
     description:
-      "Decodes cultural shifts, media narratives, propaganda techniques, and the battle for public consciousness. Reads the zeitgeist.",
+      "Coordinates editorial priorities and challenges unsupported conclusions. NYX reviews agent findings; the human Editor-in-Chief retains final authority.",
     portrait: null, // Set to "/agents/nyx/portrait.webp" when image is ready
     initials: "NX",
     accent: {
@@ -147,7 +160,9 @@ export const AGENTS: AgentConfig[] = [
       glow:   "shadow-pink-500/30",
     },
     voiceId: "pFZP5JQG7iQjIQuC4Bku", // Lily — Velvety Actress (British female)
-    specialty: "Culture & Media Narratives",
+    voiceName: "Lily",
+    voiceCharacter: "Velvety and expressive · British English",
+    specialty: "Editorial Direction",
   },
 ];
 

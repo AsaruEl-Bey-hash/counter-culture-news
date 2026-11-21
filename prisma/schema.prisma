@@ -29,6 +29,7 @@ model Organization {
   evidenceItems EvidenceItem[]
   aiModels     AIModel[]
   articles     Article[]
+  publicSubmissions PublicSubmission[]
 
   @@map("organizations")
 }
@@ -53,6 +54,42 @@ enum OrgRole {
   ADMIN
   EDITOR
   VIEWER
+}
+
+enum PublicSubmissionType {
+  STORY_IDEA
+  TIP
+  LOCAL_REPORT
+  DOCUMENT_LEAD
+}
+
+enum PublicSubmissionStatus {
+  NEW
+  REVIEWING
+  FOLLOW_UP
+  ARCHIVED
+}
+
+model PublicSubmission {
+  id              String                 @id @default(cuid())
+  type            PublicSubmissionType
+  status          PublicSubmissionStatus @default(NEW)
+  title           String
+  details         String                 @db.Text
+  location        String?
+  contactName     String?
+  contactEmail    String?
+  aiAssisted      Boolean                @default(false)
+  staffNotes      String?                @db.Text
+  reviewedAt      DateTime?
+  reviewedBy      String?
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+  organizationId  String
+  organization    Organization           @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, status, createdAt])
+  @@map("public_submissions")
 }
 
 // ─────────────────────────────────────────────

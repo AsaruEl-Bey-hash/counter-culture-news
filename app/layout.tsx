@@ -2,8 +2,11 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Rebel Relay",
-  description: "AI workforce and intelligence platform — Counter Culture News",
+  title: {
+    default: "Counter Culture News — Independent journalism",
+    template: "%s | Counter Culture News",
+  },
+  description: "Independent reporting, investigations, and analysis from Counter Culture News.",
 };
 
 export default function RootLayout({

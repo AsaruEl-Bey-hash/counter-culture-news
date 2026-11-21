@@ -27,20 +27,17 @@ const COMMANDS: Record<string, string> = {
   "help":          HELP_TEXT,
   "clear":         "__CLEAR__",
   "relay clear":   "__CLEAR__",
-  "relay status":  "Fetching newsroom status...\n[connect to /api/eic/status — coming soon]",
-  "relay agents":  "Fetching agent roster...\n[connect to /api/eic/agents — coming soon]",
-  "relay sources": "Fetching source registry...\n[connect to /api/eic/sources — coming soon]",
-  "relay stories": "Fetching stories...\n[connect to /api/eic/stories — coming soon]",
 };
 
 export default function TerminalPage() {
   const [lines, setLines] = useState<TerminalLine[]>([
     { type: "system", text: "REBEL RELAY EIC Terminal — type 'relay help' to begin" },
-    { type: "system", text: "All commands logged to Admin Audit Log" },
+    { type: "system", text: "Read-only newsroom commands; production shell access is disabled." },
   ]);
   const [input, setInput] = useState("");
   const [history, setHistory] = useState<string[]>([]);
   const [histIndex, setHistIndex] = useState(-1);
+  const [running, setRunning] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -48,7 +45,7 @@ export default function TerminalPage() {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [lines]);
 
-  function handleSubmit(e: React.FormEvent) {
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const cmd = input.trim();
     if (!cmd) return;
@@ -57,7 +54,8 @@ export default function TerminalPage() {
     setHistory(newHistory);
     setHistIndex(-1);
 
-    const result = COMMANDS[cmd.toLowerCase()];
+    const normalized = cmd.toLowerCase();
+    const result = COMMANDS[normalized];
 
     if (result === "__CLEAR__") {
       setLines([{ type: "system", text: "Terminal cleared." }]);
@@ -67,12 +65,29 @@ export default function TerminalPage() {
         { type: "input", text: `$ ${cmd}` },
         { type: "output", text: result },
       ]);
-    } else if (cmd.startsWith("relay ")) {
+    } else if (normalized.startsWith("relay ")) {
       setLines((prev) => [
         ...prev,
         { type: "input", text: `$ ${cmd}` },
-        { type: "error", text: `Unknown relay command: '${cmd.slice(6)}'. Type 'relay help' for available commands.` },
+        { type: "system", text: "Running approved read-only newsroom command…" },
       ]);
+      setInput("");
+      setRunning(true);
+      try {
+        const response = await fetch("/api/eic/terminal", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ command: normalized }),
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error ?? `Request failed (${response.status})`);
+        setLines((prev) => [...prev.filter((line) => line.text !== "Running approved read-only newsroom command…"), { type: "output", text: data.output }]);
+      } catch (error) {
+        const message = error instanceof Error ? error.message : "Command failed.";
+        setLines((prev) => [...prev.filter((line) => line.text !== "Running approved read-only newsroom command…"), { type: "error", text: message }]);
+      } finally {
+        setRunning(false);
+      }
     } else {
       setLines((prev) => [
         ...prev,
@@ -141,6 +156,7 @@ export default function TerminalPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
+            disabled={running}
             className="flex-1 bg-transparent text-green-400 outline-none caret-green-400 placeholder-gray-700"
             placeholder="relay help"
             autoFocus
