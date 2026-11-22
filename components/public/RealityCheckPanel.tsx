@@ -39,12 +39,26 @@ export function RealityCheckPanel({ signals, checks, sourceCount }: { signals: S
   const [isRefreshing, startRefresh] = useTransition();
   const router = useRouter();
   const evidence = checks.flatMap((check) => check.sources.map((source, index) => ({ ...source, check, key: `${check.id}-${index}` })));
+  const meters = [
+    { label: "CONNECTED SOURCES", value: sourceCount, max: 6, note: "of 6 desk slots", fill: Math.min(100, (sourceCount / 6) * 100), tone: "bg-cyan-300" },
+    { label: "INCOMING LEADS", value: signals.length, max: 8, note: "of 8 visible slots", fill: Math.min(100, (signals.length / 8) * 100), tone: "bg-amber-300" },
+    { label: "HUMAN-REVIEWED", value: checks.length, max: 6, note: "published checks", fill: Math.min(100, (checks.length / 6) * 100), tone: "bg-emerald-300" },
+    { label: "EVIDENCE LINKS", value: evidence.length, max: 12, note: "on reviewed checks", fill: Math.min(100, (evidence.length / 12) * 100), tone: "bg-violet-300" },
+  ];
 
   return (
     <section className="rounded-xl border border-cyan-200/45 bg-[#101925] p-4 sm:p-5" aria-labelledby="reality-check-title">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3"><span aria-hidden className="text-3xl text-cyan-300">⌁</span><div><p className="font-mono text-[9px] font-bold uppercase tracking-[.18em] text-cyan-300">Shared evidence workflow</p><h2 id="reality-check-title" className="text-xl font-black uppercase">R3ALITY CHECK</h2><p className="text-xs text-white/55">Agents organize evidence · human editors make the call</p></div></div>
-        <span className={`rounded px-2 py-1 font-mono text-[9px] font-black uppercase tracking-wider ${sourceCount ? "bg-red-700/80 text-white" : "border border-white/15 text-white/50"}`}>{sourceCount ? "LIVE SIGNALS" : "FEEDS OFFLINE"}</span>
+        <span className={`inline-flex items-center gap-2 rounded px-2 py-1 font-mono text-[9px] font-black uppercase tracking-wider ${sourceCount ? "bg-red-700/80 text-white" : "border border-white/15 text-white/50"}`}><span aria-hidden className={`h-1.5 w-1.5 rounded-full ${sourceCount ? "animate-pulse bg-emerald-300" : "bg-gray-500"}`} />{sourceCount ? "LIVE SIGNALS" : "FEEDS OFFLINE"}</span>
+      </div>
+
+      <div className="mt-4 grid grid-cols-2 gap-2 xl:grid-cols-4" aria-label="R3ALITY CHECK activity meters">
+        {meters.map((meter) => <div key={meter.label} className="rounded-lg border border-white/10 bg-[#0c131d] px-3 py-2.5" role="meter" aria-label={meter.label} aria-valuemin={0} aria-valuemax={meter.max} aria-valuenow={Math.min(meter.value, meter.max)}>
+          <div className="flex items-baseline justify-between gap-2"><span className="font-mono text-[8px] font-bold uppercase tracking-wide text-white/50">{meter.label}</span><strong className="font-mono text-sm text-white">{meter.value}</strong></div>
+          <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/10"><span className={`block h-full rounded-full ${meter.tone} ${sourceCount && meter.label === "CONNECTED SOURCES" ? "animate-pulse" : ""}`} style={{ width: `${meter.fill}%` }} /></div>
+          <p className="mt-1 font-mono text-[8px] uppercase tracking-wide text-white/35">{meter.note}</p>
+        </div>)}
       </div>
 
       <div className="mt-4 flex gap-1 overflow-x-auto border-b border-white/15" role="tablist" aria-label="R3ALITY CHECK information">
@@ -77,7 +91,7 @@ export function RealityCheckPanel({ signals, checks, sourceCount }: { signals: S
         <Link href="/reality-check" className="flex items-center justify-center rounded-lg bg-[#192431] px-3 py-2.5 text-xs font-bold text-white transition hover:bg-[#243346]">Open editor workflow →</Link>
         <Link href="/verification" className="flex items-center justify-center rounded-lg border border-white/15 px-3 py-2.5 text-xs font-bold text-white/75 transition hover:border-cyan-200/40 hover:text-white">How R3ALITY CHECK works</Link>
       </div>
-      <p className="mt-2 text-[9px] leading-4 text-white/40">Feed items are leads, not verification. Human editors own every final classification and publication decision.</p>
+      <p className="mt-2 text-[9px] leading-4 text-white/40">Meters show connected feeds and saved review records, not verification scores. Feed items are leads; human editors own every final classification and publication decision.</p>
     </section>
   );
 }

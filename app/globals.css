@@ -138,3 +138,10 @@ html.reduce-motion *, html.reduce-motion *::before, html.reduce-motion *::after 
   background: rgba(8, 217, 245, .65);
   transform: rotate(-2deg);
 }
+
+.relay-display-title {
+  font-family: Impact, Haettenschweiler, "Arial Narrow Bold", "Franklin Gothic Medium", sans-serif;
+  letter-spacing: 0.07em;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), 0 0 24px rgba(239, 52, 58, 0.18);
+  transform: scaleX(0.94);
+}

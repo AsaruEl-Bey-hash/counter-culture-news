@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { PublicHeader } from "@/components/public/PublicHeader";
 import { AgentChat } from "@/components/agents/AgentChat";
 import { AGENTS } from "@/lib/ai/agentConfig";
@@ -47,7 +48,9 @@ export default function AgentInterfacePreview() {
           <Link href="/demo" className="text-xs font-semibold text-gray-400 hover:text-white">Back to prototype →</Link>
         </div>
         <section className="min-h-[650px] rounded-[2rem] border border-white/[0.08] bg-[#0e1214] p-4 sm:p-6">
-          <AgentChat agents={agents} hasOpenAI hasElevenLabs={false} previewMode />
+          <Suspense fallback={<div className="min-h-96 animate-pulse rounded-2xl bg-white/[0.03]" />}>
+            <AgentChat agents={agents} hasOpenAI hasElevenLabs={false} previewMode />
+          </Suspense>
         </section>
         <p className="mx-1 mt-3 text-[10px] leading-5 text-gray-600">Voice labels show the current configured profile names and character descriptions. This screen is a visual preview; sample messages are illustrative, and voice playback still depends on the newsroom’s ElevenLabs configuration.</p>
       </main>

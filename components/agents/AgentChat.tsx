@@ -4,6 +4,7 @@ import { useChat } from "ai/react";
 import { useState, useRef, useEffect } from "react";
 import { AgentPortrait } from "@/components/agents/AgentPortrait";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 
 type AgentColors = {
   accent: string;
@@ -65,7 +66,12 @@ const VOICE_SAMPLE: Record<string, string> = {
 };
 
 export function AgentChat({ agents, hasOpenAI, hasElevenLabs = false, canManageVoices = false, previewMode = false }: Props) {
-  const [activeSlug, setActiveSlug] = useState<string>(agents[0]?.slug ?? "");
+  const searchParams = useSearchParams();
+  const requestedAgent = searchParams.get("agent");
+  const storyTitle = searchParams.get("story");
+  const storySource = searchParams.get("source");
+  const storyUrl = searchParams.get("url");
+  const [activeSlug, setActiveSlug] = useState<string>(() => agents.some((agent) => agent.slug === requestedAgent) ? requestedAgent! : agents[0]?.slug ?? "");
   const activeAgent = agents.find((a) => a.slug === activeSlug) ?? agents[0];
 
   // useChat is keyed by agent slug so history resets on agent switch
@@ -87,9 +93,17 @@ export function AgentChat({ agents, hasOpenAI, hasElevenLabs = false, canManageV
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const audioUrlRef = useRef<string | null>(null);
+  const storyPromptAdded = useRef(false);
   const [voicePlaying, setVoicePlaying] = useState(false);
   const [voiceLoading, setVoiceLoading] = useState(false);
   const [voiceError, setVoiceError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!storyTitle || previewMode || storyPromptAdded.current) return;
+    const agentName = agents.find((agent) => agent.slug === activeSlug)?.name ?? "the selected specialist";
+    setInput(`Review this source-linked story lead from your specialty as ${agentName}. Treat the lead as UNVERIFIED and do not publish or assign a final fact-check classification. Identify what the headline states, evidence available, contradictions or missing sourcing, the best next checks using your tools and skills, and what a human editor must decide. Cite sources returned by your tools.\n\nHeadline: ${storyTitle}\nPublisher: ${storySource ?? "not provided"}\nOriginal source: ${storyUrl ?? "not provided"}`);
+    storyPromptAdded.current = true;
+  }, [activeSlug, agents, previewMode, setInput, storySource, storyTitle, storyUrl]);
 
   function stopVoiceSample() {
     audioRef.current?.pause();
@@ -163,6 +177,8 @@ export function AgentChat({ agents, hasOpenAI, hasElevenLabs = false, canManageV
   if (!activeAgent) return null;
 
   return (
+    <>
+    {storyTitle && <div role="status" className="mb-4 rounded-xl border border-amber-300/20 bg-amber-300/[.05] px-4 py-3 text-xs leading-5 text-amber-100/80">Story lead attached: <strong className="text-white">{storyTitle}</strong>{storySource ? ` · ${storySource}` : ""}. A review prompt is ready in {activeAgent.name}’s chat. Check it, then send it to run the real agent and its available tools. The response remains an AI research lead for human review.</div>}
     <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
       {/* ── Agent Roster ───────────────────────────────────────────────────── */}
       <aside className="flex shrink-0 flex-col gap-2 lg:w-[17rem]">
@@ -337,6 +353,7 @@ export function AgentChat({ agents, hasOpenAI, hasElevenLabs = false, canManageV
         </div>
       </div>
     </div>
+    </>
   );
 }
 

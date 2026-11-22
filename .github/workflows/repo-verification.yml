@@ -1,0 +1,54 @@
+name: Repository verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 13 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repository-verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Verify Counter Culture News and references
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out Counter Culture News
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Lint source
+        run: npm run lint
+
+      - name: Check TypeScript
+        run: npx tsc --noEmit --incremental false
+
+      - name: Build the site
+        run: npm run build
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/counter_culture_news?sslmode=require
+
+      - name: Check referenced GitHub repositories
+        run: node scripts/verify-referenced-repos.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Check dependency advisories
+        run: npm audit --audit-level=high

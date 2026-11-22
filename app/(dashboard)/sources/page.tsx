@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { YOUTUBE_NEWS_PRESETS, youtubeChannelUrl, youtubeFeedUrl, type YouTubeNewsPreset } from "@/lib/youtube-news-presets";
 
 type SourceStatus =
   | "LIVE"
@@ -60,13 +61,13 @@ const STARTER_FEEDS = [
   { name: "BleepingComputer", slug: "bleeping-computer", url: "https://www.bleepingcomputer.com/", feedUrl: "https://www.bleepingcomputer.com/feed/", category: "CYBERSECURITY", priority: 7, regions: ["GLOBAL"] },
 ] as const;
 
-function StatusBadge({ status }: { status: SourceStatus }) {
+function StatusBadge({ status, label }: { status: SourceStatus; label?: string }) {
   return (
     <span
       className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide border ${STATUS_STYLES[status]}`}
     >
       <span className={`w-1.5 h-1.5 rounded-full flex-shrink-0 ${STATUS_DOT[status]}`} />
-      {status}
+      {label ?? status}
     </span>
   );
 }
@@ -98,6 +99,8 @@ export default function SourcesPage() {
   const [youtubeSaving, setYoutubeSaving] = useState(false);
   const [starterMessage, setStarterMessage] = useState<string | null>(null);
   const [installingStarters, setInstallingStarters] = useState(false);
+  const [youtubePresetMessage, setYoutubePresetMessage] = useState<string | null>(null);
+  const [installingYoutubeTier, setInstallingYoutubeTier] = useState<YouTubeNewsPreset["tier"] | null>(null);
 
   const loadSources = useCallback(async () => {
     setLoading(true);
@@ -187,6 +190,73 @@ export default function SourcesPage() {
     } catch (caught) {
       setYoutubeMessage(caught instanceof Error ? caught.message : "Could not add channel.");
     } finally { setYoutubeSaving(false); }
+  }
+
+  async function connectYouTubePresets(tier: YouTubeNewsPreset["tier"]) {
+    const presets = YOUTUBE_NEWS_PRESETS.filter((preset) => preset.tier === tier);
+    setInstallingYoutubeTier(tier);
+    setYoutubePresetMessage(`Checking ${presets.length} ${tier.toLowerCase()} YouTube feeds. A feed is not marked LIVE unless the stream check confirms a current broadcast.`);
+    const connected: string[] = [];
+    const failed: string[] = [];
+    let imported = 0;
+    try {
+      for (const preset of presets) {
+        const existing = sources.find((source) => source.slug === preset.slug);
+        let sourceId = existing?.id;
+        if (!sourceId) {
+          const createResponse = await fetch("/api/sources", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: `${preset.name} · YouTube`,
+              slug: preset.slug,
+              url: youtubeChannelUrl(preset),
+              feedUrl: youtubeFeedUrl(preset),
+              connectionType: "RSS",
+              category: "WORLD",
+              priority: tier === "ACTIVE" ? 9 : 6,
+              refreshIntervalMin: 30,
+              regions: [preset.region],
+              keywords: ["breaking news", "live news"],
+              notes: "Official YouTube channel RSS. Feed health and current live-video status are checked separately; items remain unverified leads.",
+            }),
+          });
+          const createPayload = await createResponse.json();
+          if (!createResponse.ok || !createPayload.source?.id) { failed.push(preset.name); continue; }
+          sourceId = createPayload.source.id as string;
+        }
+
+        const testResponse = await fetch(`/api/sources/${sourceId}/test`, { method: "POST" });
+        const testPayload = await testResponse.json();
+        if (!testResponse.ok || !testPayload.success) { failed.push(preset.name); continue; }
+
+        const enableResponse = await fetch(`/api/sources/${sourceId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ isEnabled: true }),
+        });
+        if (!enableResponse.ok) { failed.push(preset.name); continue; }
+
+        const ingestResponse = await fetch(`/api/sources/${sourceId}/ingest`, { method: "POST" });
+        const ingestPayload = await ingestResponse.json();
+        const ingestResult = ingestPayload.result as { success?: boolean; newItems?: number } | undefined;
+        if (!ingestResponse.ok || !ingestResult?.success) {
+          await fetch(`/api/sources/${sourceId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ isEnabled: false }) });
+          failed.push(preset.name);
+          continue;
+        }
+
+        connected.push(preset.name);
+        imported += ingestResult.newItems ?? 0;
+      }
+      await loadSources();
+      setYoutubePresetMessage(`${connected.length} of ${presets.length} ${tier.toLowerCase()} feeds connected · ${imported} new items imported${failed.length ? ` · needs review: ${failed.join(", ")}` : ""}. YouTube LIVE badges are based on a separate current-stream check.`);
+    } catch (caught) {
+      setYoutubePresetMessage(caught instanceof Error ? caught.message : "Could not finish connecting the YouTube presets.");
+      await loadSources();
+    } finally {
+      setInstallingYoutubeTier(null);
+    }
   }
 
   async function addStarterFeeds() {
@@ -298,7 +368,20 @@ export default function SourcesPage() {
       </div>
 
       <section className="mb-6 rounded-xl border border-red-900/70 bg-[#130c11] p-4 sm:p-5" aria-labelledby="youtube-feed-title">
-        <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-mono text-[10px] font-bold uppercase tracking-[.18em] text-red-300">REBEL RELAY · SOURCE CONNECTION</p><h2 id="youtube-feed-title" className="mt-1 text-lg font-black text-white">Add a YouTube channel feed</h2><p className="mt-1 max-w-2xl text-xs leading-5 text-gray-400">Paste a real channel RSS URL. New channels stay disconnected until you test and enable them. Enabled channel items appear under a YouTube tab on the public signal desk.</p></div><span className="border border-white/15 px-2 py-1 font-mono text-[9px] uppercase text-white/45">No default channels</span></div>
+        <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-mono text-[10px] font-bold uppercase tracking-[.18em] text-red-300">REBEL RELAY · SOURCE CONNECTION</p><h2 id="youtube-feed-title" className="mt-1 text-lg font-black text-white">YouTube live news lineup</h2><p className="mt-1 max-w-2xl text-xs leading-5 text-gray-400">Six active presets and four standby channels. Feed connection means RSS is working; a LIVE badge appears only after the current stream check confirms a broadcast.</p></div><span className="border border-white/15 px-2 py-1 font-mono text-[9px] uppercase text-white/45">6 active · 4 standby</span></div>
+        <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
+          {YOUTUBE_NEWS_PRESETS.map((preset, index) => <a key={preset.slug} href={youtubeChannelUrl(preset)} target="_blank" rel="noreferrer" className={`rounded-lg border px-3 py-2 ${preset.tier === "ACTIVE" ? "border-red-300/25 bg-red-300/[.04]" : "border-white/10 bg-black/15"}`}>
+            <span className="flex items-center justify-between gap-2"><strong className="truncate text-[11px] text-white">{preset.name}</strong><span className={`shrink-0 font-mono text-[7px] font-bold uppercase ${preset.tier === "ACTIVE" ? "text-red-200" : "text-white/40"}`}>{preset.tier === "ACTIVE" ? `ACTIVE ${String(index + 1).padStart(2, "0")}` : `BACKUP ${String(index + 1).padStart(2, "0")}`}</span></span>
+            <span className="mt-1 block font-mono text-[8px] text-white/35">@{preset.handle}</span>
+          </a>)}
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={() => void connectYouTubePresets("ACTIVE")} disabled={installingYoutubeTier !== null} className="border border-red-400/70 bg-red-600 px-4 py-2 text-xs font-black uppercase text-white hover:bg-red-500 disabled:cursor-wait disabled:opacity-50">{installingYoutubeTier === "ACTIVE" ? "Testing active feeds…" : "Connect 6 active presets"}</button>
+          <button type="button" onClick={() => void connectYouTubePresets("STANDBY")} disabled={installingYoutubeTier !== null} className="border border-white/20 bg-white/[.04] px-4 py-2 text-xs font-bold uppercase text-white/75 hover:bg-white/[.08] disabled:cursor-wait disabled:opacity-50">{installingYoutubeTier === "STANDBY" ? "Testing backup feeds…" : "Connect 4 standby feeds"}</button>
+        </div>
+        {youtubePresetMessage && <p role="status" className="mt-3 border-l-2 border-cyan-400 pl-3 text-xs leading-5 text-cyan-100">{youtubePresetMessage}</p>}
+        <div className="mt-5 border-t border-white/10 pt-4">
+        <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-mono text-[10px] font-bold uppercase tracking-[.18em] text-red-300">ADD A CHANNEL</p><p className="mt-1 max-w-2xl text-xs leading-5 text-gray-400">Paste a real channel RSS URL. New feeds stay disconnected until tested and enabled. Enabled channel items appear under the YouTube tab on the public signal desk.</p></div></div>
         <form onSubmit={addYouTubeChannel} className="mt-4 grid gap-3 sm:grid-cols-[1fr_1.7fr_180px_auto]">
           <label className="text-[10px] font-bold uppercase tracking-wide text-gray-400">Channel label<input value={youtubeName} onChange={(event) => setYoutubeName(event.target.value)} placeholder="e.g. channel name" maxLength={150} className="mt-1 block w-full border border-gray-700 bg-black/40 px-3 py-2 text-sm normal-case text-white outline-none focus:border-cyan-400" /></label>
           <label className="text-[10px] font-bold uppercase tracking-wide text-gray-400">YouTube RSS URL<input value={youtubeUrl} onChange={(event) => setYoutubeUrl(event.target.value)} placeholder="https://www.youtube.com/feeds/videos.xml?channel_id=UC…" className="mt-1 block w-full border border-gray-700 bg-black/40 px-3 py-2 text-xs normal-case text-white outline-none focus:border-cyan-400" /></label>
@@ -306,6 +389,7 @@ export default function SourcesPage() {
           <button disabled={youtubeSaving} className="self-end border border-red-500 bg-red-600 px-4 py-2 text-xs font-black uppercase text-white hover:bg-red-500 disabled:opacity-50">{youtubeSaving ? "Saving…" : "Add channel"}</button>
         </form>
         {youtubeMessage && <p role="status" className="mt-3 border-l-2 border-cyan-400 pl-3 text-xs leading-5 text-cyan-100">{youtubeMessage}</p>}
+        </div>
       </section>
 
       <section className="mb-6 rounded-xl border border-cyan-900/70 bg-[#07131a] p-4 sm:p-5" aria-labelledby="starter-feeds-title">
@@ -403,7 +487,7 @@ export default function SourcesPage() {
                           <span className="text-sm font-semibold text-white">
                             {source.name}
                           </span>
-                          <StatusBadge status={source.status} />
+                          <StatusBadge status={source.status} label={source.status === "LIVE" && source.feedUrl?.includes("youtube.com/feeds/videos.xml") ? "RSS LIVE" : undefined} />
                           <span className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 bg-gray-800 px-2 py-0.5 rounded border border-gray-700">
                             {source.connectionType}
                           </span>
