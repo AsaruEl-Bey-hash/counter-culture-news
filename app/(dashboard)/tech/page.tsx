@@ -154,9 +154,9 @@ export default function TechPage() {
     }
   }, [page, debouncedSearch, developer, releaseType, modelType]);
 
+  // Loading state must be set when a new request starts.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { loadModels(); }, [loadModels]);
-
-  useEffect(() => { setPage(1); }, [developer, releaseType, modelType]);
 
   // Unique developers from loaded models for filter
   const developers = Array.from(new Set(models.map((m) => m.developer))).sort();
@@ -216,7 +216,7 @@ export default function TechPage() {
 
         <select
           value={developer}
-          onChange={(e) => setDeveloper(e.target.value)}
+          onChange={(e) => { setDeveloper(e.target.value); setPage(1); }}
           className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-600 min-w-[140px]"
         >
           <option value="">All developers</option>
@@ -225,7 +225,7 @@ export default function TechPage() {
 
         <select
           value={releaseType}
-          onChange={(e) => setReleaseType(e.target.value)}
+          onChange={(e) => { setReleaseType(e.target.value); setPage(1); }}
           className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-600 min-w-[160px]"
         >
           <option value="">All release types</option>
@@ -234,7 +234,7 @@ export default function TechPage() {
 
         <select
           value={modelType}
-          onChange={(e) => setModelType(e.target.value)}
+          onChange={(e) => { setModelType(e.target.value); setPage(1); }}
           className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-600 min-w-[130px]"
         >
           <option value="">All types</option>
