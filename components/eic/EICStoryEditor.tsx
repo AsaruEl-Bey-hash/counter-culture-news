@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { AGENTS } from "@/lib/ai/agentConfig";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 

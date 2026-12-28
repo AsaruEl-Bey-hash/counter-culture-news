@@ -212,7 +212,11 @@ export default function RealityCheckPage() {
 
   useEffect(() => {
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
-    debounceTimer.current = setTimeout(() => { setDebouncedSearch(search); setPage(1); }, 350);
+    debounceTimer.current = setTimeout(() => {
+      setLoading(true);
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 350);
     return () => { if (debounceTimer.current) clearTimeout(debounceTimer.current); };
   }, [search]);
 
@@ -232,7 +236,27 @@ export default function RealityCheckPage() {
     }
   }, [page, debouncedSearch, statusFilter]);
 
-  useEffect(() => { loadItems(); }, [loadItems]);
+  useEffect(() => {
+    let cancelled = false;
+    const loadItems = async () => {
+      try {
+      const params = new URLSearchParams({ page: String(page), limit: "20" });
+      if (debouncedSearch) params.set("search", debouncedSearch);
+      if (statusFilter) params.set("status", statusFilter);
+      const res = await fetch(`/api/reality-check?${params}`);
+      if (!res.ok) return;
+      const data = await res.json();
+        if (!cancelled) {
+          setItems(data.items ?? []);
+          setPagination(data.pagination ?? { page: 1, limit: 20, total: 0, pages: 0 });
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    void loadItems();
+    return () => { cancelled = true; };
+  }, [page, debouncedSearch, statusFilter]);
 
   async function openItem(id: string) {
     const res = await fetch(`/api/reality-check/${id}`);
@@ -309,7 +333,11 @@ export default function RealityCheckPage() {
         </div>
         <select
           value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
+          onChange={(e) => {
+            setLoading(true);
+            setStatusFilter(e.target.value);
+            setPage(1);
+          }}
           className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-600 min-w-[160px]"
         >
           <option value="">All statuses</option>
@@ -570,7 +598,6 @@ function DetailView({
   const [item, setItem] = useState(initialItem);
   const [running, setRunning] = useState(false);
   const [pipelineOutput, setPipelineOutput] = useState("");
-  const [currentStage, setCurrentStage] = useState(0);
   const [pipelineComplete, setPipelineComplete] = useState(false);
   const [pipelineError, setPipelineError] = useState<string | null>(null);
   const [noApiKey, setNoApiKey] = useState(false);
@@ -583,22 +610,16 @@ function DetailView({
     }
   }, [pipelineOutput]);
 
-  // Detect current stage from streaming output
-  useEffect(() => {
-    const matches = pipelineOutput.match(/## STAGE (\d+):/g);
-    if (matches) {
-      const last = matches[matches.length - 1];
-      const n = parseInt(last.match(/\d+/)?.[0] ?? "0", 10);
-      setCurrentStage(n);
-    }
-  }, [pipelineOutput]);
+  const stageMatches = pipelineOutput.match(/## STAGE (\d+):/g);
+  const currentStage = stageMatches
+    ? parseInt(stageMatches[stageMatches.length - 1].match(/\d+/)?.[0] ?? "0", 10)
+    : 0;
 
   async function runPipeline() {
     setRunning(true);
     setPipelineOutput("");
     setPipelineComplete(false);
     setPipelineError(null);
-    setCurrentStage(0);
     setNoApiKey(false);
 
     try {

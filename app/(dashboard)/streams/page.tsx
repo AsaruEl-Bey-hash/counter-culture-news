@@ -137,6 +137,7 @@ export default function StreamsPage() {
   useEffect(() => {
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
     debounceTimer.current = setTimeout(() => {
+      setLoading(true);
       setDebouncedSearch(search);
       setPage(1);
     }, 350);
@@ -179,13 +180,35 @@ export default function StreamsPage() {
   }, [page, debouncedSearch, sourceId, category]);
 
   useEffect(() => {
-    loadItems();
-  }, [loadItems]);
+    let cancelled = false;
+    const loadItems = async () => {
+      setError(null);
+      try {
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: "25",
+      });
+      if (debouncedSearch) params.set("search", debouncedSearch);
+      if (sourceId) params.set("sourceId", sourceId);
+      if (category) params.set("category", category);
 
-  // Reset page when filters change
-  useEffect(() => {
-    setPage(1);
-  }, [sourceId, category]);
+      const res = await fetch(`/api/feeds?${params}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+        if (!cancelled) {
+          setItems(data.items ?? []);
+          setPagination(data.pagination ?? { page: 1, limit: 25, total: 0, pages: 0 });
+          setLastRefreshed(new Date());
+        }
+      } catch (e) {
+        if (!cancelled) setError(e instanceof Error ? e.message : "Failed to load feed");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    void loadItems();
+    return () => { cancelled = true; };
+  }, [page, debouncedSearch, sourceId, category]);
 
   async function handleIngestAll() {
     setIngestResult(null);
@@ -275,7 +298,11 @@ export default function StreamsPage() {
         {/* Source filter */}
         <select
           value={sourceId}
-          onChange={(e) => setSourceId(e.target.value)}
+          onChange={(e) => {
+            setLoading(true);
+            setSourceId(e.target.value);
+            setPage(1);
+          }}
           className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-600 min-w-[160px]"
         >
           <option value="">All sources</option>
@@ -287,7 +314,11 @@ export default function StreamsPage() {
         {/* Category filter */}
         <select
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
+          onChange={(e) => {
+            setLoading(true);
+            setCategory(e.target.value);
+            setPage(1);
+          }}
           className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-600 min-w-[160px]"
         >
           <option value="">All categories</option>

@@ -186,7 +186,7 @@ Begin the 15-stage verification pipeline.`;
                   }
                 }
               }
-            } catch (parseErr) {
+            } catch {
               // Non-fatal — save raw analysis notes
               await db.evidenceItem.update({
                 where: { id },

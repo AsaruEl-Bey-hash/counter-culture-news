@@ -126,6 +126,7 @@ export default function TechPage() {
   useEffect(() => {
     if (debounceTimer.current) clearTimeout(debounceTimer.current);
     debounceTimer.current = setTimeout(() => {
+      setLoading(true);
       setDebouncedSearch(search);
       setPage(1);
     }, 350);
@@ -154,9 +155,33 @@ export default function TechPage() {
     }
   }, [page, debouncedSearch, developer, releaseType, modelType]);
 
-  useEffect(() => { loadModels(); }, [loadModels]);
+  useEffect(() => {
+    let cancelled = false;
+    const loadModels = async () => {
+      setError(null);
+      try {
+      const params = new URLSearchParams({ page: String(page), limit: "50" });
+      if (debouncedSearch) params.set("search", debouncedSearch);
+      if (developer) params.set("developer", developer);
+      if (releaseType) params.set("releaseType", releaseType);
+      if (modelType) params.set("modelType", modelType);
 
-  useEffect(() => { setPage(1); }, [developer, releaseType, modelType]);
+      const res = await fetch(`/api/tech/models?${params}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+        if (!cancelled) {
+          setModels(data.models ?? []);
+          setPagination(data.pagination ?? { page: 1, limit: 50, total: 0, pages: 0 });
+        }
+      } catch (e) {
+        if (!cancelled) setError(e instanceof Error ? e.message : "Failed to load models");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    void loadModels();
+    return () => { cancelled = true; };
+  }, [page, debouncedSearch, developer, releaseType, modelType]);
 
   // Unique developers from loaded models for filter
   const developers = Array.from(new Set(models.map((m) => m.developer))).sort();
@@ -216,7 +241,11 @@ export default function TechPage() {
 
         <select
           value={developer}
-          onChange={(e) => setDeveloper(e.target.value)}
+          onChange={(e) => {
+            setLoading(true);
+            setDeveloper(e.target.value);
+            setPage(1);
+          }}
           className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-600 min-w-[140px]"
         >
           <option value="">All developers</option>
@@ -225,7 +254,11 @@ export default function TechPage() {
 
         <select
           value={releaseType}
-          onChange={(e) => setReleaseType(e.target.value)}
+          onChange={(e) => {
+            setLoading(true);
+            setReleaseType(e.target.value);
+            setPage(1);
+          }}
           className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-600 min-w-[160px]"
         >
           <option value="">All release types</option>
@@ -234,7 +267,11 @@ export default function TechPage() {
 
         <select
           value={modelType}
-          onChange={(e) => setModelType(e.target.value)}
+          onChange={(e) => {
+            setLoading(true);
+            setModelType(e.target.value);
+            setPage(1);
+          }}
           className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-600 min-w-[130px]"
         >
           <option value="">All types</option>

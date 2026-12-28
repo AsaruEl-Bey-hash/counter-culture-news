@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { getAgentConfig } from "@/lib/ai/agentConfig";
@@ -94,13 +94,19 @@ export default function StoriesPage() {
 
   // Debounce search
   useEffect(() => {
-    const t = setTimeout(() => { setDebouncedSearch(search); setPage(1); }, 350);
+    const t = setTimeout(() => {
+      setLoading(true);
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 350);
     return () => clearTimeout(t);
   }, [search]);
 
-  const load = useCallback(async () => {
-    setLoading(true); setError(null);
-    try {
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      setError(null);
+      try {
       const params = new URLSearchParams({ page: String(page), limit: "20" });
       if (debouncedSearch) params.set("search", debouncedSearch);
       if (statusFilter)    params.set("status", statusFilter);
@@ -108,16 +114,19 @@ export default function StoriesPage() {
       const res = await fetch(`/api/articles?${params}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      setItems(data.items);
-      setPagination(data.pagination);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load stories");
-    } finally {
-      setLoading(false);
-    }
+        if (!cancelled) {
+          setItems(data.items);
+          setPagination(data.pagination);
+        }
+      } catch (e) {
+        if (!cancelled) setError(e instanceof Error ? e.message : "Failed to load stories");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    void load();
+    return () => { cancelled = true; };
   }, [page, debouncedSearch, statusFilter, categoryFilter]);
-
-  useEffect(() => { load(); }, [load]);
 
   const hasFilters = !!debouncedSearch || !!statusFilter || !!categoryFilter;
 
