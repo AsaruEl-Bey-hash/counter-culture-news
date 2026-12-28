@@ -240,12 +240,12 @@ export default function RealityCheckPage() {
     let cancelled = false;
     const loadItems = async () => {
       try {
-      const params = new URLSearchParams({ page: String(page), limit: "20" });
-      if (debouncedSearch) params.set("search", debouncedSearch);
-      if (statusFilter) params.set("status", statusFilter);
-      const res = await fetch(`/api/reality-check?${params}`);
-      if (!res.ok) return;
-      const data = await res.json();
+        const params = new URLSearchParams({ page: String(page), limit: "20" });
+        if (debouncedSearch) params.set("search", debouncedSearch);
+        if (statusFilter) params.set("status", statusFilter);
+        const res = await fetch(`/api/reality-check?${params}`);
+        if (!res.ok) return;
+        const data = await res.json();
         if (!cancelled) {
           setItems(data.items ?? []);
           setPagination(data.pagination ?? { page: 1, limit: 20, total: 0, pages: 0 });
@@ -346,7 +346,7 @@ export default function RealityCheckPage() {
           ))}
         </select>
         {(search || statusFilter) && (
-          <button onClick={() => { setSearch(""); setStatusFilter(""); }} className="text-gray-500 hover:text-gray-300 text-sm px-2">✕ Clear</button>
+          <button onClick={() => { setLoading(true); setSearch(""); setStatusFilter(""); }} className="text-gray-500 hover:text-gray-300 text-sm px-2">✕ Clear</button>
         )}
       </div>
 
@@ -387,9 +387,9 @@ export default function RealityCheckPage() {
         <div className="flex items-center justify-between pt-2">
           <span className="text-gray-600 text-xs">Page {pagination.page} of {pagination.pages} · {pagination.total} total</span>
           <div className="flex gap-2">
-            <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page <= 1}
+            <button onClick={() => { setLoading(true); setPage((p) => Math.max(1, p - 1)); }} disabled={page <= 1}
               className="px-3 py-1.5 text-sm rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 disabled:opacity-40">← Prev</button>
-            <button onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))} disabled={page >= pagination.pages}
+            <button onClick={() => { setLoading(true); setPage((p) => Math.min(pagination.pages, p + 1)); }} disabled={page >= pagination.pages}
               className="px-3 py-1.5 text-sm rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 disabled:opacity-40">Next →</button>
           </div>
         </div>

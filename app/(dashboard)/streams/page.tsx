@@ -184,17 +184,17 @@ export default function StreamsPage() {
     const loadItems = async () => {
       setError(null);
       try {
-      const params = new URLSearchParams({
-        page: String(page),
-        limit: "25",
-      });
-      if (debouncedSearch) params.set("search", debouncedSearch);
-      if (sourceId) params.set("sourceId", sourceId);
-      if (category) params.set("category", category);
+        const params = new URLSearchParams({
+          page: String(page),
+          limit: "25",
+        });
+        if (debouncedSearch) params.set("search", debouncedSearch);
+        if (sourceId) params.set("sourceId", sourceId);
+        if (category) params.set("category", category);
 
-      const res = await fetch(`/api/feeds?${params}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+        const res = await fetch(`/api/feeds?${params}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
         if (!cancelled) {
           setItems(data.items ?? []);
           setPagination(data.pagination ?? { page: 1, limit: 25, total: 0, pages: 0 });
@@ -330,7 +330,7 @@ export default function StreamsPage() {
         {/* Clear filters */}
         {(search || sourceId || category) && (
           <button
-            onClick={() => { setSearch(""); setSourceId(""); setCategory(""); setPage(1); }}
+            onClick={() => { setLoading(true); setSearch(""); setSourceId(""); setCategory(""); setPage(1); }}
             className="text-gray-500 hover:text-gray-300 text-sm px-2"
           >
             ✕ Clear
@@ -407,14 +407,14 @@ export default function StreamsPage() {
           </span>
           <div className="flex gap-2">
             <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              onClick={() => { setLoading(true); setPage((p) => Math.max(1, p - 1)); }}
               disabled={page <= 1}
               className="px-3 py-1.5 text-sm rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 disabled:opacity-40"
             >
               ← Prev
             </button>
             <button
-              onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))}
+              onClick={() => { setLoading(true); setPage((p) => Math.min(pagination.pages, p + 1)); }}
               disabled={page >= pagination.pages}
               className="px-3 py-1.5 text-sm rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 disabled:opacity-40"
             >

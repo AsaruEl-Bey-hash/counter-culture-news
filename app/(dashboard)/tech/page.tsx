@@ -160,15 +160,15 @@ export default function TechPage() {
     const loadModels = async () => {
       setError(null);
       try {
-      const params = new URLSearchParams({ page: String(page), limit: "50" });
-      if (debouncedSearch) params.set("search", debouncedSearch);
-      if (developer) params.set("developer", developer);
-      if (releaseType) params.set("releaseType", releaseType);
-      if (modelType) params.set("modelType", modelType);
+        const params = new URLSearchParams({ page: String(page), limit: "50" });
+        if (debouncedSearch) params.set("search", debouncedSearch);
+        if (developer) params.set("developer", developer);
+        if (releaseType) params.set("releaseType", releaseType);
+        if (modelType) params.set("modelType", modelType);
 
-      const res = await fetch(`/api/tech/models?${params}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+        const res = await fetch(`/api/tech/models?${params}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
         if (!cancelled) {
           setModels(data.models ?? []);
           setPagination(data.pagination ?? { page: 1, limit: 50, total: 0, pages: 0 });
@@ -282,7 +282,7 @@ export default function TechPage() {
 
         {(search || developer || releaseType || modelType) && (
           <button
-            onClick={() => { setSearch(""); setDeveloper(""); setReleaseType(""); setModelType(""); setPage(1); }}
+            onClick={() => { setLoading(true); setSearch(""); setDeveloper(""); setReleaseType(""); setModelType(""); setPage(1); }}
             className="text-gray-500 hover:text-gray-300 text-sm px-2"
           >
             ✕ Clear
@@ -321,12 +321,12 @@ export default function TechPage() {
           </span>
           <div className="flex gap-2">
             <button
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              onClick={() => { setLoading(true); setPage((p) => Math.max(1, p - 1)); }}
               disabled={page <= 1}
               className="px-3 py-1.5 text-sm rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 disabled:opacity-40"
             >← Prev</button>
             <button
-              onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))}
+              onClick={() => { setLoading(true); setPage((p) => Math.min(pagination.pages, p + 1)); }}
               disabled={page >= pagination.pages}
               className="px-3 py-1.5 text-sm rounded-lg bg-gray-800 text-gray-300 hover:bg-gray-700 disabled:opacity-40"
             >Next →</button>
