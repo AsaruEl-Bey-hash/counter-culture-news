@@ -1,9 +1,10 @@
 /**
  * lib/db.ts
  *
- * Prisma client singleton using the Neon serverless HTTP adapter.
+ * Prisma client singleton using the Neon serverless adapter for hosted
+ * databases and Prisma's native client for local PostgreSQL.
  *
- * PrismaNeonHttp uses Neon's serverless HTTP transport — no persistent TCP
+ * PrismaNeon uses Neon's serverless HTTP transport — no persistent TCP
  * connections, compatible with Next.js App Router Server Components, API
  * routes, and serverless environments (Vercel, etc.).
  *
@@ -23,7 +24,11 @@ function createPrismaClient() {
     );
   }
 
-  // Pass the connection config directly (PoolConfig overload)
+  const hostname = new URL(connectionString).hostname;
+  if (["localhost", "127.0.0.1", "[::1]"].includes(hostname)) {
+    return new PrismaClient();
+  }
+
   const adapter = new PrismaNeon({ connectionString });
   return new PrismaClient({ adapter });
 }

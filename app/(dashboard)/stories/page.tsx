@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { AgentAvatar } from "@/components/agents/AgentAvatar";
 import { getAgentConfig } from "@/lib/ai/agentConfig";
@@ -94,30 +94,39 @@ export default function StoriesPage() {
 
   // Debounce search
   useEffect(() => {
-    const t = setTimeout(() => { setDebouncedSearch(search); setPage(1); }, 350);
+    const t = setTimeout(() => {
+      setLoading(true);
+      setDebouncedSearch(search);
+      setPage(1);
+    }, 350);
     return () => clearTimeout(t);
   }, [search]);
 
-  const load = useCallback(async () => {
-    setLoading(true); setError(null);
-    try {
-      const params = new URLSearchParams({ page: String(page), limit: "20" });
-      if (debouncedSearch) params.set("search", debouncedSearch);
-      if (statusFilter)    params.set("status", statusFilter);
-      if (categoryFilter)  params.set("category", categoryFilter);
-      const res = await fetch(`/api/articles?${params}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      setItems(data.items);
-      setPagination(data.pagination);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Failed to load stories");
-    } finally {
-      setLoading(false);
-    }
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      setError(null);
+      try {
+        const params = new URLSearchParams({ page: String(page), limit: "20" });
+        if (debouncedSearch) params.set("search", debouncedSearch);
+        if (statusFilter) params.set("status", statusFilter);
+        if (categoryFilter) params.set("category", categoryFilter);
+        const res = await fetch(`/api/articles?${params}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (!cancelled) {
+          setItems(data.items);
+          setPagination(data.pagination);
+        }
+      } catch (e) {
+        if (!cancelled) setError(e instanceof Error ? e.message : "Failed to load stories");
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    };
+    void load();
+    return () => { cancelled = true; };
   }, [page, debouncedSearch, statusFilter, categoryFilter]);
-
-  useEffect(() => { load(); }, [load]);
 
   const hasFilters = !!debouncedSearch || !!statusFilter || !!categoryFilter;
 
@@ -157,7 +166,7 @@ export default function StoriesPage() {
             return (
               <button
                 key={s}
-                onClick={() => { setStatusFilter(statusFilter === s ? "" : s); setPage(1); }}
+                onClick={() => { setLoading(true); setStatusFilter(statusFilter === s ? "" : s); setPage(1); }}
                 className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition-colors ${
                   statusFilter === s ? `${cfg.bg} ${cfg.color}` : "bg-gray-900 border-gray-800 text-gray-500 hover:border-gray-700"
                 }`}
@@ -181,7 +190,7 @@ export default function StoriesPage() {
         />
         <select
           value={categoryFilter}
-          onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }}
+          onChange={(e) => { setLoading(true); setCategoryFilter(e.target.value); setPage(1); }}
           className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-300 focus:outline-none focus:border-gray-500"
         >
           <option value="">All categories</option>
@@ -191,7 +200,7 @@ export default function StoriesPage() {
         </select>
         {hasFilters && (
           <button
-            onClick={() => { setSearch(""); setStatusFilter(""); setCategoryFilter(""); setPage(1); }}
+            onClick={() => { setLoading(true); setSearch(""); setStatusFilter(""); setCategoryFilter(""); setPage(1); }}
             className="px-3 py-2 rounded-lg text-xs text-gray-500 hover:text-gray-300 border border-gray-800 hover:border-gray-700 transition-colors"
           >
             Clear filters
@@ -224,14 +233,14 @@ export default function StoriesPage() {
               </div>
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  onClick={() => { setLoading(true); setPage((p) => Math.max(1, p - 1)); }}
                   disabled={page <= 1}
                   className="px-3 py-1.5 rounded-lg text-sm border border-gray-700 text-gray-400 hover:border-gray-600 hover:text-gray-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
                   ← Prev
                 </button>
                 <button
-                  onClick={() => setPage((p) => Math.min(pagination.pages, p + 1))}
+                  onClick={() => { setLoading(true); setPage((p) => Math.min(pagination.pages, p + 1)); }}
                   disabled={page >= pagination.pages}
                   className="px-3 py-1.5 rounded-lg text-sm border border-gray-700 text-gray-400 hover:border-gray-600 hover:text-gray-200 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
                 >
