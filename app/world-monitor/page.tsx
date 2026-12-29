@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import WorldMonitorDashboard from "./WorldMonitorDashboard";
 
 export const metadata: Metadata = {
-  title: "World Monitor preview",
-  description: "An editable World Monitor-inspired dashboard layout.",
+  title: "Counter Culture Monitor",
+  description: "A world news dashboard preview with sample data.",
 };
 
 export default function WorldMonitorPage() {

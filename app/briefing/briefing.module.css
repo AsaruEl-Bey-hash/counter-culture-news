@@ -1,0 +1,108 @@
+.page {
+  --paper: #f4efe4;
+  --ink: #17130f;
+  --vermilion: #c2361b;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+}
+
+.masthead,
+.main {
+  max-width: 68rem;
+  margin: 0 auto;
+  padding-inline: 1.25rem;
+}
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-block: 1rem;
+  border-bottom: 4px double var(--ink);
+}
+
+.brand {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-style: italic;
+}
+
+.main {
+  padding-block: 1.5rem 4rem;
+}
+
+.picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.picker a {
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  padding: 0.35rem 0.9rem;
+}
+
+.picker a[aria-current="page"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.kicker {
+  color: var(--vermilion);
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.main h1 {
+  font-size: clamp(2.75rem, 9vw, 6rem);
+  line-height: 1;
+  margin-block: 0.5rem 1rem;
+}
+
+.standfirst {
+  max-width: 38rem;
+  font-size: 1.25rem;
+  line-height: 1.6;
+}
+
+.columns {
+  display: grid;
+  gap: 2.5rem;
+  margin-top: 2.5rem;
+}
+
+.columns h2 {
+  border-bottom: 3px solid var(--vermilion);
+  padding-bottom: 0.35rem;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.topic {
+  padding-block: 1rem;
+  border-bottom: 1px solid rgb(23 19 15 / 25%);
+}
+
+.topic h3 {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.timeline li {
+  display: grid;
+  gap: 0.2rem;
+  padding-block: 1rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--vermilion);
+}
+
+@media (min-width: 48rem) {
+  .columns {
+    grid-template-columns: 2fr 1fr;
+  }
+}

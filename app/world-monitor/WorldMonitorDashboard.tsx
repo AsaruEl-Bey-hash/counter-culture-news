@@ -111,14 +111,14 @@ const panels: Panel[] = [
         category: "BRENT CRUDE",
         title: "$78.16",
         detail: "−0.18% · sample quote",
-        time: "LIVE PREVIEW",
+        time: "SAMPLE",
         tone: "amber",
       },
       {
         category: "GOLD",
         title: "$2,940.30",
         detail: "+0.27% · sample quote",
-        time: "LIVE PREVIEW",
+        time: "SAMPLE",
         tone: "green",
       },
     ],
@@ -294,7 +294,7 @@ export default function WorldMonitorDashboard() {
         <div className={styles.headerLeft}>
           <Link className={styles.brand} href="/" aria-label="Counter Culture News home">
             <span className={styles.brandMark}>W</span>
-            <span>World Monitor</span>
+            <span>Counter Culture Monitor</span>
           </Link>
           <span className={styles.headerDivider} />
           <span className={styles.headerKicker}>COUNTER CULTURE NEWS</span>
