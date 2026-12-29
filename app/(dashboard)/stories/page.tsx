@@ -117,6 +117,8 @@ export default function StoriesPage() {
     }
   }, [page, debouncedSearch, statusFilter, categoryFilter]);
 
+  // Loading state must be set when a request starts, including on filter changes.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { load(); }, [load]);
 
   const hasFilters = !!debouncedSearch || !!statusFilter || !!categoryFilter;
