@@ -179,13 +179,10 @@ export default function StreamsPage() {
   }, [page, debouncedSearch, sourceId, category]);
 
   useEffect(() => {
+    // Loading state must be set when a request starts, including on filter changes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadItems();
   }, [loadItems]);
-
-  // Reset page when filters change
-  useEffect(() => {
-    setPage(1);
-  }, [sourceId, category]);
 
   async function handleIngestAll() {
     setIngestResult(null);
@@ -275,7 +272,7 @@ export default function StreamsPage() {
         {/* Source filter */}
         <select
           value={sourceId}
-          onChange={(e) => setSourceId(e.target.value)}
+          onChange={(e) => { setSourceId(e.target.value); setPage(1); }}
           className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-600 min-w-[160px]"
         >
           <option value="">All sources</option>
@@ -287,7 +284,7 @@ export default function StreamsPage() {
         {/* Category filter */}
         <select
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
+          onChange={(e) => { setCategory(e.target.value); setPage(1); }}
           className="bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-600 min-w-[160px]"
         >
           <option value="">All categories</option>

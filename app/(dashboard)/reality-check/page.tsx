@@ -232,6 +232,8 @@ export default function RealityCheckPage() {
     }
   }, [page, debouncedSearch, statusFilter]);
 
+  // Loading state must be set when a request starts, including on filter changes.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { loadItems(); }, [loadItems]);
 
   async function openItem(id: string) {
@@ -570,7 +572,6 @@ function DetailView({
   const [item, setItem] = useState(initialItem);
   const [running, setRunning] = useState(false);
   const [pipelineOutput, setPipelineOutput] = useState("");
-  const [currentStage, setCurrentStage] = useState(0);
   const [pipelineComplete, setPipelineComplete] = useState(false);
   const [pipelineError, setPipelineError] = useState<string | null>(null);
   const [noApiKey, setNoApiKey] = useState(false);
@@ -583,22 +584,14 @@ function DetailView({
     }
   }, [pipelineOutput]);
 
-  // Detect current stage from streaming output
-  useEffect(() => {
-    const matches = pipelineOutput.match(/## STAGE (\d+):/g);
-    if (matches) {
-      const last = matches[matches.length - 1];
-      const n = parseInt(last.match(/\d+/)?.[0] ?? "0", 10);
-      setCurrentStage(n);
-    }
-  }, [pipelineOutput]);
+  const stages = [...pipelineOutput.matchAll(/## STAGE (\d+):/g)];
+  const currentStage = Number(stages.at(-1)?.[1] ?? 0);
 
   async function runPipeline() {
     setRunning(true);
     setPipelineOutput("");
     setPipelineComplete(false);
     setPipelineError(null);
-    setCurrentStage(0);
     setNoApiKey(false);
 
     try {
