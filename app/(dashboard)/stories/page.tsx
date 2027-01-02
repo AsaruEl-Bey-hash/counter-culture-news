@@ -117,6 +117,8 @@ export default function StoriesPage() {
     }
   }, [page, debouncedSearch, statusFilter, categoryFilter]);
 
+  // Show loading immediately when a new request starts.
+  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { load(); }, [load]);
 
   const hasFilters = !!debouncedSearch || !!statusFilter || !!categoryFilter;
